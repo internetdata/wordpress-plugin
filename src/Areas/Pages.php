@@ -26,7 +26,7 @@ defined('ABSPATH') || exit;
  *
  * Search engines crawl from cloud addresses, which a hosting rule would refuse, so their published
  * crawler addresses are never refused here, nor sent anywhere by a geo redirect, and neither is any
- * search engine's crawler a paid answer or the trial's says its operator vouches for.
+ * search engine's crawler a paid answer or a free key's full one says its operator vouches for.
  *
  * Geo redirects send a visitor the area lets through to the address its rule names for their
  * country, on the pages the area covers, and only record it while the area logs.
@@ -132,7 +132,8 @@ final class Pages
 
     /**
      * Whether the answer is a search engine's crawler its operator vouches for. Only a paid answer or
-     * the trial's says whose bot an address is, so without one only the published ranges pass.
+     * a free key's full one says whose bot an address is, so without one only the published ranges
+     * pass.
      */
     public static function vouchedCrawler(Result $result): bool
     {

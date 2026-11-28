@@ -75,7 +75,7 @@ final class SignalsTest extends TestCase
         }
         foreach (['vpn', 'pubproxy', 'resproxy', 'mobproxy', 'dcproxy', 'hosting'] as $signal) {
             $this->assertFalse(Signals::served($signal, null), "{$signal} without a key");
-            $this->assertFalse(Signals::served($signal, 'free'), "{$signal} on a free-plan key, past its daily trial");
+            $this->assertFalse(Signals::served($signal, 'free'), "{$signal} on a free-plan key, past the day's full answers");
             $this->assertTrue(Signals::served($signal, 'starter'), "{$signal} on a paid plan");
         }
     }

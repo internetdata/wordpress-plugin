@@ -14,7 +14,8 @@ defined('ABSPATH') || exit;
  * Each signal is one member of a lookup answer, and which plans answer it is the API's to say. A lookup
  * without a key carries Tor, relays and where the address is, to the country; a paid plan answers every
  * field, VPNs, proxies and hosting among them, with the detail behind each. A free key's account also
- * gets full answers for a while, and the keyless ones after, which `trial_expired` says.
+ * gets full answers on its first lookups each day, and the basics after, the keyless answer's members,
+ * which `trial_expired` says.
  */
 final class Signals
 {
@@ -155,7 +156,7 @@ final class Signals
 
     /**
      * Whether a plan tier answers a signal on every lookup; null tier is a client with no key, and
-     * `free` the free plan's, which answers every signal only while its account's trial lasts.
+     * `free` the free plan's, which answers every signal only on its account's first lookups each day.
      */
     public static function served(string $signal, ?string $tier): bool
     {

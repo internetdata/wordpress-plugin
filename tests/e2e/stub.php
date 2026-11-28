@@ -1,8 +1,8 @@
 <?php
 
 // A stand-in for the InternetData API, answering the addresses the e2e scenarios use in the shapes the
-// real API answers them, by plan: no key (its fewer fields), a free-plan key within its trial
-// (`free-key`), one past it (`trial-spent`), a paid key past its organization's overage cap
+// real API answers them, by plan: no key (its fewer fields), a free-plan key within the day's full
+// answers (`free-key`), one past them (`day-spent`), a paid key past its organization's overage cap
 // (`cap-reached`), or any other key as a paid one.
 // Every request is appended to /tmp/stub.log, so a scenario can count lookups. Run with `php -S`.
 
@@ -55,21 +55,28 @@ if ($path === '/api/v1/entitlement') {
     if ($key === '' || $key === 'bad-key') {
         reply(401, ['error' => 'invalid API key']);
     }
-    $free = $key === 'free-key' || $key === 'trial-spent';
-    // A free key's usage is its trial, which runs once: `free-key` is a day into it, `trial-spent` has
-    // used it all.
-    $day = 86400;
+    $free = $key === 'free-key' || $key === 'day-spent';
+    // A free key's usage is the UTC day's full answers, which the next midnight resets.
+    $dayStart = intdiv(time(), 86400) * 86400;
     reply(200, [
         'org_id' => '85bb51e4-2eb6-4a31-8e4d-02ba8b98fe61',
         'apikey' => ['id' => '0ab424cc-7619-4dad-b027-afacdc2cedb0', 'expires' => null, 'allowed_cidrs' => []],
-        'plan' => ['key' => $free ? 'free' : 'max', 'name' => $free ? 'Unlimited' : 'Max', 'tier' => $free ? 'free' : 'max'],
-        'usage' => [
-            'requests' => $key === 'trial-spent' ? 250000 : ($free ? 12 : 1240),
-            'quota' => $free ? 250000 : 5000000,
-            'hard_limit' => null,
-            'window_start' => $free ? gmdate('Y-m-d\\TH:i:s\\Z', time() - $day) : '2026-11-01T00:00:00Z',
-            'window_end' => $free ? gmdate('Y-m-d\\TH:i:s\\Z', time() + 13 * $day) : '2026-12-01T00:00:00Z',
-        ],
+        'plan' => ['key' => $free ? 'free' : 'max', 'name' => $free ? 'Free' : 'Max', 'tier' => $free ? 'free' : 'max'],
+        'usage' => $free
+            ? [
+                'requests' => $key === 'day-spent' ? 600 : 37,
+                'quota' => 600,
+                'hard_limit' => null,
+                'window_start' => gmdate('Y-m-d\\TH:i:s\\Z', $dayStart),
+                'window_end' => gmdate('Y-m-d\\TH:i:s\\Z', $dayStart + 86400),
+            ]
+            : [
+                'requests' => 1240,
+                'quota' => 5000000,
+                'hard_limit' => null,
+                'window_start' => '2026-11-01T00:00:00Z',
+                'window_end' => '2026-12-01T00:00:00Z',
+            ],
     ]);
 }
 if ($key === 'spent-key') {
@@ -164,8 +171,9 @@ switch ($ip) {
         $company = ['name' => 'Comcast Cable Communications, LLC', 'domain' => 'comcast.com'];
         break;
 }
-// An answer without a key has no network type, which a paid answer's `asn` and `company` carry.
-$unlimited = ['ip' => $ip, 'is_bogon' => false] + $free + $details + [
+// An answer without a key has no network type, which a paid answer's `asn` and `company` carry. The API's
+// lacks `company` and `abuse` too, which the bundled SDK still requires, so this one keeps them.
+$keyless = ['ip' => $ip, 'is_bogon' => false] + $free + $details + [
     'location' => $location, 'asn' => array_diff_key($asn, ['type' => 1]) + ['country' => $location['country'], 'rpki_status' => 'valid'],
     'company' => $company, 'hostname' => '',
     'abuse' => ['email' => 'abuse@' . $asn['domain']],
@@ -179,8 +187,8 @@ $full = ['ip' => $ip, 'is_bogon' => false] + $paid + $free + $paidDetails + $det
     'abuse' => ['email' => 'abuse@' . $asn['domain'], 'name' => $asn['name'], 'phone' => '', 'address' => '',
         'country' => $location['country'], 'network' => $asn['prefix'], 'validated' => true, 'unvalidated_since' => ''],
 ];
-// A paid answer or the trial's adds a verdict on the User-Agent sent with it: Googlebot is borne out only on
-// Google's crawler address.
+// A paid answer or a free key's full one adds a verdict on the User-Agent sent with it: Googlebot is borne
+// out only on Google's crawler address.
 if ($agent !== '') {
     $crawler = str_contains($agent, 'Googlebot');
     $full['user_agent'] = [
@@ -190,15 +198,15 @@ if ($agent !== '') {
     ];
 }
 if ($key === '') {
-    reply(200, $unlimited);
+    reply(200, $keyless);
 }
 if ($key === 'free-key') {
     reply(200, $full + ['trial_expired' => false]);
 }
-if ($key === 'trial-spent') {
-    reply(200, $unlimited + ['trial_expired' => true]);
+if ($key === 'day-spent') {
+    reply(200, $keyless + ['trial_expired' => true]);
 }
 if ($key === 'cap-reached') {
-    reply(200, $unlimited + ['cap_reached' => true]);
+    reply(200, $keyless + ['cap_reached' => true]);
 }
 reply(200, $full + ['cap_reached' => false]);

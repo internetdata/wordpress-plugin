@@ -198,12 +198,12 @@ check "  ... and the settings say so" "$(wp option get internetdata_diagnostics 
 wp option update internetdata_api_key free-key > /dev/null
 visit "$CLEAN" -c /tmp/inetd-admin http://wp/wp-login.php -d 'log=admin&pwd=correct-horse&wp-submit=Log+In' > /dev/null
 out="$(visit "$CLEAN" -b /tmp/inetd-admin 'http://wp/wp-admin/options-general.php?page=internetdata')"
-check "a free-plan key's account card names the Unlimited plan" "$out" "Connected, on the Unlimited plan\\."
-check "  ... and counts its trial, the checks with every signal until it ends" "$out" "12 of 250,000 checks with every signal used in your trial, which ends on "
+check "a free-plan key's account card names the plan as the API does" "$out" "Connected, on the Free plan\\."
+check "  ... and counts the day's checks with every signal, to when they reset" "$out" "37 of 600 checks with every signal today, resetting at "
 check "  ... and offers every signal for a paid plan" "$out" "Upgrade for every signal"
-wp option update internetdata_api_key trial-spent > /dev/null
+wp option update internetdata_api_key day-spent > /dev/null
 out="$(visit "$CLEAN" -b /tmp/inetd-admin 'http://wp/wp-admin/options-general.php?page=internetdata')"
-check "a free-plan key past its trial says it has ended, rather than counting toward a reset" "$out" "Your trial of every signal has ended, so visitors are checked with the free plan&#039;s signals\\."
+check "a free-plan key past the day's full answers says checks go on with Tor, relays and countries alone until the reset" "$out" "Today&#039;s checks with every signal are used, so checks go on with Tor, relays and countries alone until "
 wp option delete internetdata_api_key > /dev/null
 
 echo "==> country rules"
@@ -255,7 +255,7 @@ check "and serves a clean one" "$out" "^HTTP/1.1 200"
 check "  ... with the browser check for a cached copy" "$out" "internetdata-check-js"
 out="$(visit "$GOOGLEBOT" http://wp/)"
 check "Googlebot is never refused, though its network is hosting" "$out" "^HTTP/1.1 200"
-# Only a paid answer, or the trial's, says whose bot an address is.
+# Only a paid answer, or a free key's full one, says whose bot an address is.
 wp option update internetdata_api_key max-key > /dev/null
 settings "{\"signals\":[\"country\"],\"countries\":\"RU\",\"areas\":$(areas pages block),\"pages_scope\":\"site\"}"
 out="$(visit "$YANDEXBOT" http://wp/)"
@@ -426,14 +426,14 @@ echo "==> with a key"
 wp option update internetdata_api_key free-key > /dev/null
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block)}"
 out="$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
-check "a free-plan key within its daily trial blocks VPNs" "$out" "$MESSAGE"
+check "a free-plan key within the day's full answers blocks VPNs" "$out" "$MESSAGE"
 settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas login block),\"min_hits\":3}"
 out="$(visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
 check_not "  ... and counts proxy sightings, letting one seen fewer times through" "$out" "$MESSAGE"
-wp option update internetdata_api_key trial-spent > /dev/null
+wp option update internetdata_api_key day-spent > /dev/null
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block)}"
 out="$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
-check_not "a free-plan key past its daily trial cannot block VPNs" "$out" "$MESSAGE"
+check_not "a free-plan key past the day's full answers cannot block VPNs" "$out" "$MESSAGE"
 check "  ... and the settings say so" "$(wp option get internetdata_diagnostics --format=json)" '"gaps":\{"signals":\["vpn"\]'
 wp option update internetdata_api_key cap-reached > /dev/null
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block)}"
