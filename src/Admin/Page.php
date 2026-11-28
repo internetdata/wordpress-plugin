@@ -147,6 +147,22 @@ final class Page
         ]);
     }
 
+    /**
+     * The notice for a spent allowance. Without a key it is this server's address spending its checks for the
+     * UTC day, which a free account's key goes on past.
+     */
+    public static function spentNotice(bool $keyless, bool $failClosed): string
+    {
+        if ($keyless) {
+            return $failClosed
+                ? __('InternetData: checks without an API key are used up for today, so visitors are being refused until midnight UTC. Connect a free account in Settings > InternetData to keep checking.', 'internetdata')
+                : __('InternetData: checks without an API key are used up for today, so visitors are let through unchecked until midnight UTC. Connect a free account in Settings > InternetData to keep checking.', 'internetdata');
+        }
+        return $failClosed
+            ? __('InternetData: this site has used its allowance of checks, so visitors are being refused until it resets.', 'internetdata')
+            : __('InternetData: this site has used its allowance of checks, so visitors are let through unchecked until it resets.', 'internetdata');
+    }
+
     public function notices(): void
     {
         if (!current_user_can('manage_options')) {
@@ -159,9 +175,7 @@ final class Page
         if ($where && is_array($lookup) && Diagnostics::needsOwner((string) $lookup['kind'])) {
             $failClosed = (bool) $this->plugin->settings->get('fail_closed');
             $message = match ((string) $lookup['kind']) {
-                'quota_exceeded' => $failClosed
-                    ? __('InternetData: this site has used its allowance of checks, so visitors are being refused until it resets.', 'internetdata')
-                    : __('InternetData: this site has used its allowance of checks, so visitors are let through unchecked until it resets.', 'internetdata'),
+                'quota_exceeded' => self::spentNotice($this->plugin->settings->apiKey() === null, $failClosed),
                 default => __('InternetData refused this site\'s API key, so visitors are not being checked. Connect again, or check the key in the console.', 'internetdata'),
             };
             printf('<div class="notice notice-error"><p>%s</p></div>', esc_html($message));
