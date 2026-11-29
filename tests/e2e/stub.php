@@ -199,10 +199,10 @@ if ($key === '') {
     reply(200, $keyless);
 }
 if ($key === 'free-key') {
-    reply(200, $full + ['trial_expired' => false]);
+    reply(200, $full + ['cap_reached' => false]);
 }
 if ($key === 'day-spent') {
-    reply(200, $keyless + ['trial_expired' => true]);
+    reply(200, $keyless + ['cap_reached' => true]);
 }
 if ($key === 'cap-reached') {
     reply(200, $keyless + ['cap_reached' => true]);

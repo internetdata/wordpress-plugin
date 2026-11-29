@@ -202,8 +202,11 @@ check "a free-plan key's account card names the plan as the API does" "$out" "Co
 check "  ... and counts the day's checks with every signal, to when they reset" "$out" "37 of 600 checks with every signal today, resetting at "
 check "  ... and offers every signal for a paid plan" "$out" "Upgrade for every signal"
 wp option update internetdata_api_key day-spent > /dev/null
+visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In' > /dev/null
 out="$(visit "$CLEAN" -b /tmp/inetd-admin 'http://wp/wp-admin/options-general.php?page=internetdata')"
 check "a free-plan key past the day's full answers says checks go on with Tor, relays and countries alone until the reset" "$out" "Today&#039;s checks with every signal are used, so checks go on with Tor, relays and countries alone until "
+check "  ... and its notice says the organization's checks with every signal are used up" "$out" "your organization&#039;s checks with every signal are used up, so visitors are checked with the basics"
+check_not "  ... naming no overage cap" "$out" "overage cap"
 wp option delete internetdata_api_key > /dev/null
 
 echo "==> country rules"

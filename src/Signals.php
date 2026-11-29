@@ -15,7 +15,7 @@ defined('ABSPATH') || exit;
  * without a key carries Tor, relays and where the address is, to the country; a paid plan answers every
  * field, VPNs, proxies and hosting among them, with the detail behind each. A free key's account also
  * gets full answers on its first lookups each day, and the basics after, the keyless answer's members,
- * which `trial_expired` says.
+ * which `cap_reached` says, as it does past a paid plan's overage cap.
  */
 final class Signals
 {

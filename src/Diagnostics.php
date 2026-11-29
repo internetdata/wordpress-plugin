@@ -41,8 +41,8 @@ final class Diagnostics
     }
 
     /**
-     * Whether the visitor's answer came past the organization's overage cap, which answers with the free
-     * plan's fields alone until the billing period ends or the cap is raised.
+     * Whether the visitor's answer came past the organization's lookups with every field, a free key's day
+     * or a paid plan's overage cap, so it has the basics alone until they reset or the cap is raised.
      */
     public function capReached(bool $reached): void
     {
