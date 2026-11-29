@@ -69,7 +69,7 @@ Search engines crawl from cloud addresses, so Google's, Bing's, Apple's and Duck
 
 ## Costs and failures
 
-Each address is looked up at most once every six hours, in the object cache if the site has one and in transients if not, and only for areas that are on. A lookup waits at most 2.5 seconds. If InternetData can't be reached in that time, or the site's allowance is spent, the visitor is let through and the settings say why; Advanced can switch that to refusing them.
+Each address is looked up at most once every six hours, in the object cache if the site has one and in transients if not, and only for areas that are on. A lookup waits at most 2.5 seconds. If InternetData can't be reached in that time, the site's allowance is spent, or your organization's checks with every signal are used up, the visitor is let through and a notice says why; Advanced can switch that to refusing them.
 
 ## For developers
 
