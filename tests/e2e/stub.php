@@ -171,12 +171,10 @@ switch ($ip) {
         $company = ['name' => 'Comcast Cable Communications, LLC', 'domain' => 'comcast.com'];
         break;
 }
-// An answer without a key has no network type, which a paid answer's `asn` and `company` carry. The API's
-// lacks `company` and `abuse` too, which the bundled SDK still requires, so this one keeps them.
+// An answer without a key has no network type, company or abuse contact, which a paid answer carries.
 $keyless = ['ip' => $ip, 'is_bogon' => false] + $free + $details + [
     'location' => $location, 'asn' => array_diff_key($asn, ['type' => 1]) + ['country' => $location['country'], 'rpki_status' => 'valid'],
-    'company' => $company, 'hostname' => '',
-    'abuse' => ['email' => 'abuse@' . $asn['domain']],
+    'hostname' => '',
 ];
 $full = ['ip' => $ip, 'is_bogon' => false] + $paid + $free + $paidDetails + $details + [
     'location' => $location + ['region' => '', 'region_code' => '', 'city' => '', 'postal_code' => '', 'latitude' => 0, 'longitude' => 0,
