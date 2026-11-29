@@ -4,7 +4,7 @@ Tags: block countries, geo redirect, geolocation, vpn, woocommerce
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.2.4
+Stable tag: 1.2.5
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -114,6 +114,9 @@ It sends visitors' IP addresses to InternetData for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.2.5 =
+* Takes the InternetData PHP SDK 3.0.0. Once your organization's checks with every signal are used up, on a free key's day or past a paid plan's overage cap, visitors are let through unchecked, or refused if you chose to refuse on failure, and an error notice says so until they reset or the cap is raised in Billing.
 
 = 1.2.4 =
 * When your organization's checks with every signal are used up, on a free key's day or past a paid plan's overage cap, the notice says so and names no plan, where it named the overage cap alone.

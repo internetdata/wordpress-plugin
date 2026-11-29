@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.2.5 - 2026-11-29
+
+### Fixes
+
+- Take SDK 3.0.0: a check past the organization's checks with every signal fails, and an error notice says so ([`7b30fb4`](https://github.com/internetdata/wordpress-plugin/commit/7b30fb45ad72a660bf07c35b3305e5f44ab32a57))
+  - Takes the InternetData PHP SDK 3.0.0. Once your organization's checks with every signal are used up, on a free key's day or past a paid plan's overage cap, visitors are let through unchecked, or refused if you chose to refuse on failure, and an error notice says so until they reset or the cap is raised in Billing.
+
 ## 1.2.4 - 2026-11-29
 
 ### Fixes
