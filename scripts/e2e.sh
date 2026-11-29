@@ -204,8 +204,8 @@ check "  ... and offers every signal for a paid plan" "$out" "Upgrade for every 
 wp option update internetdata_api_key day-spent > /dev/null
 visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In' > /dev/null
 out="$(visit "$CLEAN" -b /tmp/inetd-admin 'http://wp/wp-admin/options-general.php?page=internetdata')"
-check "a free-plan key past the day's full answers says checks go on with Tor, relays and countries alone until the reset" "$out" "Today&#039;s checks with every signal are used, so checks go on with Tor, relays and countries alone until "
-check "  ... and its notice says the organization's checks with every signal are used up" "$out" "your organization&#039;s checks with every signal are used up, so visitors are checked with the basics"
+check "a free-plan key past the day's full answers says visitors aren't checked until the reset" "$out" "Today&#039;s checks with every signal are used, so visitors aren&#039;t checked until "
+check "  ... and its notice says the organization's checks with every signal are used up" "$out" "notice-error\"><p>InternetData: your organization&#039;s checks with every signal are used up, so visitors are let through unchecked until they reset"
 check_not "  ... naming no overage cap" "$out" "overage cap"
 wp option delete internetdata_api_key > /dev/null
 
@@ -437,7 +437,7 @@ wp option update internetdata_api_key day-spent > /dev/null
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block)}"
 out="$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
 check_not "a free-plan key past the day's full answers cannot block VPNs" "$out" "$MESSAGE"
-check "  ... and the settings say so" "$(wp option get internetdata_diagnostics --format=json)" '"gaps":\{"signals":\["vpn"\]'
+check "  ... and the settings say its checks with every signal are used up" "$(wp option get internetdata_diagnostics --format=json)" '"cap":\{"reached":true'
 wp option update internetdata_api_key cap-reached > /dev/null
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block)}"
 out="$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"

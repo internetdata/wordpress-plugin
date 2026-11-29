@@ -27,15 +27,15 @@ final class AccountLine
                 wp_date(get_option('date_format'), $usage->windowEnd->getTimestamp()),
             );
         }
-        // A free key's day: the first checks answer every signal and the rest the basics, as a check without
-        // a key, until the window the API names ends and its count starts over. The figures are the API's.
+        // A free key's day: the first checks answer every signal, and past them a check fails, letting the
+        // visitor through, until the window the API names ends and its count starts over. The figures are the API's.
         if ($usage->windowEnd->getTimestamp() <= $now) {
             return __('A new day\'s checks have every signal again.', 'internetdata');
         }
         if ($usage->quota > 0 && $usage->requests >= $usage->quota) {
             return sprintf(
                 /* translators: %s: a time of day. */
-                __('Today\'s checks with every signal are used, so checks go on with Tor, relays and countries alone until %s.', 'internetdata'),
+                __('Today\'s checks with every signal are used, so visitors aren\'t checked until %s.', 'internetdata'),
                 $at,
             );
         }

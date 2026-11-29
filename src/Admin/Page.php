@@ -182,8 +182,10 @@ final class Page
         }
         if ($where && isset($this->plugin->diagnostics->recent()['cap'])) {
             printf(
-                '<div class="notice notice-warning"><p>%s</p></div>',
-                esc_html__('InternetData: your organization\'s checks with every signal are used up, so visitors are checked with the basics until they reset, or until the cap is raised in Billing on a paid plan.', 'internetdata'),
+                '<div class="notice notice-error"><p>%s</p></div>',
+                esc_html((bool) $this->plugin->settings->get('fail_closed')
+                    ? __('InternetData: your organization\'s checks with every signal are used up, so visitors are being refused until they reset, or until the cap is raised in Billing on a paid plan.', 'internetdata')
+                    : __('InternetData: your organization\'s checks with every signal are used up, so visitors are let through unchecked until they reset, or until the cap is raised in Billing on a paid plan.', 'internetdata')),
             );
         }
         if ($screen !== null && $screen->id === 'plugins' && get_option(self::SET_UP) !== '1') {
@@ -400,13 +402,9 @@ final class Page
         }
         $gaps = $this->plugin->diagnostics->recent()['gaps']['signals'] ?? [];
         if (is_array($gaps) && $gaps !== []) {
-            $capped = isset($this->plugin->diagnostics->recent()['cap']);
             printf('<div class="notice notice-warning inline"><p>%s</p></div>', esc_html(sprintf(
-                $capped
-                    /* translators: %s: signals, such as "Residential proxies, Hosting and cloud servers". */
-                    ? __('Ticked, but not answered while your organization\'s checks with every signal are used up, so they block nobody: %s.', 'internetdata')
-                    /* translators: %s: signals, such as "Residential proxies, Hosting and cloud servers". */
-                    : __('Ticked, but not answered on this site\'s plan, so they block nobody: %s.', 'internetdata'),
+                /* translators: %s: signals, such as "Residential proxies, Hosting and cloud servers". */
+                __('Ticked, but not answered on this site\'s plan, so they block nobody: %s.', 'internetdata'),
                 implode(', ', array_map([Signals::class, 'label'], $gaps)),
             )));
         }

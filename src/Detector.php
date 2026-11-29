@@ -6,6 +6,7 @@ namespace InternetData\WordPress;
 
 use InvalidArgumentException;
 use InternetData\WordPress\Vendor\InternetData\Bogon;
+use InternetData\WordPress\Vendor\InternetData\CapReachedException;
 use InternetData\WordPress\Vendor\InternetData\Client;
 use InternetData\WordPress\Vendor\InternetData\Middleware\Condition;
 use InternetData\WordPress\Vendor\InternetData\Middleware\Core;
@@ -323,7 +324,11 @@ final class Detector
             $this->claims()->note($ip, $agent, $lookup->result->userAgent?->verdict);
         }
         if ($lookup === null || $lookup->result === null) {
-            if ($lookup?->error !== null) {
+            // Past the organization's checks with every signal the SDK raises on the answer, and the core
+            // lets the visitor through (refuses under fail closed) and logs it: the settings say why.
+            if ($lookup?->error instanceof CapReachedException) {
+                $this->diagnostics->capReached(true);
+            } elseif ($lookup?->error !== null) {
                 $this->diagnostics->lookupFailed($lookup->error);
             }
             return new Visit($ip, error: $lookup?->error);
@@ -334,7 +339,7 @@ final class Detector
         if ($failed !== null && $failed < time() - 5 * MINUTE_IN_SECONDS) {
             $this->diagnostics->clear('lookup');
         }
-        $this->diagnostics->capReached($lookup->result->capReached === true);
+        $this->diagnostics->capReached(false);
         $asn = $lookup->result->asn?->asn ?? 0;
         return new Visit($ip, $lookup->result, allowed: $allowlist->coversAsn($asn));
     }

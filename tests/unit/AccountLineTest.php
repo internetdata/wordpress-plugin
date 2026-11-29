@@ -47,10 +47,10 @@ final class AccountLineTest extends TestCase
     }
 
     /** Past them come the basics, as a check without a key gets. */
-    public function testASpentDayGoesOnWithTorRelaysAndCountriesAloneUntilTheReset(): void
+    public function testASpentDayChecksNoVisitorUntilTheReset(): void
     {
         $this->assertSame(
-            'Today\'s checks with every signal are used, so checks go on with Tor, relays and countries alone until 00:00.',
+            'Today\'s checks with every signal are used, so visitors aren\'t checked until 00:00.',
             $this->line($this->account('free', 600, 600, '2026-11-29T00:00:00Z')),
         );
     }

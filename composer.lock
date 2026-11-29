@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ad9492ad052290a17f03696370bfa4c9",
+    "content-hash": "7608a43da8958059cf930288ca52dfdc",
     "packages": [
         {
             "name": "guzzlehttp/guzzle",
@@ -339,16 +339,16 @@
         },
         {
             "name": "internetdata/internetdata",
-            "version": "v2.21.0",
+            "version": "v3.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/internetdata/sdk-php.git",
-                "reference": "401c98a7d6637d0750d323a599e23c6067e78c3f"
+                "reference": "0b1a60667cf8d5a9ff7a6e5b280bec46ae99c3dd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/internetdata/sdk-php/zipball/401c98a7d6637d0750d323a599e23c6067e78c3f",
-                "reference": "401c98a7d6637d0750d323a599e23c6067e78c3f",
+                "url": "https://api.github.com/repos/internetdata/sdk-php/zipball/0b1a60667cf8d5a9ff7a6e5b280bec46ae99c3dd",
+                "reference": "0b1a60667cf8d5a9ff7a6e5b280bec46ae99c3dd",
                 "shasum": ""
             },
             "require": {
@@ -402,7 +402,7 @@
                 "issues": "https://github.com/internetdata/sdk-php/issues",
                 "source": "https://github.com/internetdata/sdk-php"
             },
-            "time": "2026-11-29T05:56:26+00:00"
+            "time": "2026-11-29T12:35:05+00:00"
         },
         {
             "name": "psr/http-client",
