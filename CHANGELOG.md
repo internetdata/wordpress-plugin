@@ -2,6 +2,17 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.2.3 - 2026-11-29
+
+### Fixes
+
+- Take SDK 2.21.0, which reads an answer without a company ([`a4dfc66`](https://github.com/internetdata/wordpress-plugin/commit/a4dfc66d0b56034c8d8a72b2029d96ccc643e4c0))
+  - Checks without an API key work again: the InternetData PHP SDK 2.21.0 reads an answer with no company or abuse contact.
+- Count a free key's day of full answers on the account card ([`8ede647`](https://github.com/internetdata/wordpress-plugin/commit/8ede6470347f1287a146cd2ef05a650707170817))
+  - The account card counts the day's checks with every signal, and says when they reset.
+- A spent day without a key says when it renews and offers a free account ([`88ffb94`](https://github.com/internetdata/wordpress-plugin/commit/88ffb943c3496a22e07117d5719009f0bdca76a8))
+  - When checks without an API key are used up for the day, the notice says until when, and that connecting a free account keeps checking.
+
 ## 1.2.2 - 2026-11-28
 
 ### Fixes

@@ -4,7 +4,7 @@ Tags: block countries, geo redirect, geolocation, vpn, woocommerce
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -114,6 +114,11 @@ It sends visitors' IP addresses to InternetData for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.2.3 =
+* Checks without an API key work again: the InternetData PHP SDK 2.21.0 reads an answer with no company or abuse contact.
+* The account card counts the day's checks with every signal, and says when they reset.
+* When checks without an API key are used up for the day, the notice says until when, and that connecting a free account keeps checking.
 
 = 1.2.2 =
 * Hosting networks are checked on a paid plan or a free key's full answers, with a warning in the settings otherwise. The signal's badge reads Paid plan or free key.
