@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.2.4 - 2026-11-29
+
+### Fixes
+
+- Say the organization's checks with every signal are used up, naming no plan ([`2d6f9f1`](https://github.com/internetdata/wordpress-plugin/commit/2d6f9f1055cf134fb7587cab0b49e924a81ae387))
+  - When your organization's checks with every signal are used up, on a free key's day or past a paid plan's overage cap, the notice says so and names no plan, where it named the overage cap alone.
+
 ## 1.2.3 - 2026-11-29
 
 ### Fixes
