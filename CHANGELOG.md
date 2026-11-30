@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.2.6 - 2026-11-30
+
+### Fixes
+
+- Take SDK 3.1.0: a plan tier the API adds no longer fails the account card ([`1dc9da5`](https://github.com/internetdata/wordpress-plugin/commit/1dc9da5e7163d8786c09ca4bc73ba8f74eb3bf74))
+  - Takes the InternetData PHP SDK 3.1.0. A plan the API adds later shows on the account card instead of failing it.
+
 ## 1.2.5 - 2026-11-29
 
 ### Fixes
