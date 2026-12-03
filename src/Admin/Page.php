@@ -148,19 +148,19 @@ final class Page
     }
 
     /**
-     * The notice for a spent allowance. Without a key it is this server's address spending its checks for the
-     * UTC day, which a free account's key goes on past.
+     * The notice for a spent quota. Without a key it is this server's address spending its own, which a free
+     * account's key goes on past.
      */
     public static function spentNotice(bool $keyless, bool $failClosed): string
     {
         if ($keyless) {
             return $failClosed
-                ? __('InternetData: checks without an API key are used up for today, so visitors are being refused until midnight UTC. Connect a free account in Settings > InternetData to keep checking.', 'internetdata')
-                : __('InternetData: checks without an API key are used up for today, so visitors are let through unchecked until midnight UTC. Connect a free account in Settings > InternetData to keep checking.', 'internetdata');
+                ? __('InternetData: checks without an API key are used up, so visitors are being refused until this server\'s quota resets. Connect a free account in Settings > InternetData to keep checking.', 'internetdata')
+                : __('InternetData: checks without an API key are used up, so visitors are let through unchecked until this server\'s quota resets. Connect a free account in Settings > InternetData to keep checking.', 'internetdata');
         }
         return $failClosed
-            ? __('InternetData: this site has used its allowance of checks, so visitors are being refused until it resets.', 'internetdata')
-            : __('InternetData: this site has used its allowance of checks, so visitors are let through unchecked until it resets.', 'internetdata');
+            ? __('InternetData: this site has used its quota of checks, so visitors are being refused until it resets.', 'internetdata')
+            : __('InternetData: this site has used its quota of checks, so visitors are let through unchecked until it resets.', 'internetdata');
     }
 
     public function notices(): void
@@ -184,8 +184,8 @@ final class Page
             printf(
                 '<div class="notice notice-error"><p>%s</p></div>',
                 esc_html((bool) $this->plugin->settings->get('fail_closed')
-                    ? __('InternetData: your organization\'s checks with every signal are used up, so visitors are being refused until they reset, or until the cap is raised in Billing on a paid plan.', 'internetdata')
-                    : __('InternetData: your organization\'s checks with every signal are used up, so visitors are let through unchecked until they reset, or until the cap is raised in Billing on a paid plan.', 'internetdata')),
+                    ? __('InternetData: your organization\'s quota is used up, so visitors are being refused until it resets, or until the cap is raised in Billing on a paid plan.', 'internetdata')
+                    : __('InternetData: your organization\'s quota is used up, so visitors are let through unchecked until it resets, or until the cap is raised in Billing on a paid plan.', 'internetdata')),
             );
         }
         if ($screen !== null && $screen->id === 'plugins' && get_option(self::SET_UP) !== '1') {
@@ -254,7 +254,7 @@ final class Page
         echo '<div class="inetd-card" id="inetd-account">';
         echo '<h2>' . esc_html__('Account', 'internetdata') . '</h2>';
         if ($account instanceof Entitlement) {
-            $line = AccountLine::of($account, time());
+            $line = AccountLine::of($account);
             printf(
                 '<p><strong>%s</strong> %s</p>',
                 esc_html(sprintf(
@@ -294,7 +294,7 @@ final class Page
             echo '<p>' . esc_html__('This site uses the API key set as INTERNETDATA_API_KEY in wp-config.php.', 'internetdata') . '</p></div>';
             return;
         }
-        echo '<p>' . esc_html__('Connect an InternetData account to try every signal, VPNs and proxies included. A paid plan checks every signal on every visit.', 'internetdata') . '</p>';
+        echo '<p>' . esc_html__('Connect an InternetData account to check on your organization\'s quota rather than this server\'s. A paid plan checks every signal, VPNs and proxies included.', 'internetdata') . '</p>';
         echo '<p class="description">' . esc_html__('You can try the plugin without an account: it runs your country rules, geo redirects and the checkout\'s billing country check, and checks for Tor and privacy relays.', 'internetdata') . '</p>';
         printf(
             '<p><button type="button" class="button button-primary" id="inetd-connect">%s</button> <span id="inetd-connect-status" aria-live="polite"></span></p>',
@@ -398,7 +398,7 @@ final class Page
         echo '<h2>' . esc_html__('What to block', 'internetdata') . '</h2>';
         echo '<p class="description">' . esc_html__('Every area below acts on these, unless you give it signals of its own.', 'internetdata') . '</p>';
         if (array_filter(Signals::keys(), static fn (string $s): bool => !Signals::served($s, $tier)) !== []) {
-            echo '<p class="description">' . esc_html__('A signal marked "Paid plan or free key" needs a paid plan or a free key\'s full answers. Without them it blocks nobody.', 'internetdata') . '</p>';
+            echo '<p class="description">' . esc_html__('A signal marked "Paid plan" needs a paid plan. Without one it blocks nobody.', 'internetdata') . '</p>';
         }
         $gaps = $this->plugin->diagnostics->recent()['gaps']['signals'] ?? [];
         if (is_array($gaps) && $gaps !== []) {
@@ -421,7 +421,7 @@ final class Page
         foreach (Signals::keys() as $signal) {
             $badge = '';
             if (!Signals::served($signal, $tier)) {
-                $badge = __('Paid plan or free key', 'internetdata');
+                $badge = __('Paid plan', 'internetdata');
             }
             $list = '';
             if ($signal === 'country' && $countries !== null) {
@@ -651,7 +651,7 @@ final class Page
             checked((bool) $settings->get('fail_closed'), true, false),
             esc_html__('Refuse the visitor', 'internetdata'),
         );
-        echo '<p class="description">' . esc_html__('A check fails when InternetData cannot be reached in time, or the allowance is spent.', 'internetdata') . '</p></fieldset></td></tr>';
+        echo '<p class="description">' . esc_html__('A check fails when InternetData cannot be reached in time, or the quota is spent.', 'internetdata') . '</p></fieldset></td></tr>';
         printf(
             '<tr><th scope="row"><label for="inetd-days">%s</label></th><td><input type="number" min="1" max="365" id="inetd-days" name="%s[log_days]" value="%d" class="small-text"> %s</td></tr>',
             esc_html__('Keep activity for', 'internetdata'),
@@ -784,7 +784,7 @@ final class Page
         $detail = isset($_GET['inetd_detail']) ? sanitize_text_field(wp_unslash($_GET['inetd_detail'])) : '';
         // phpcs:enable
         $messages = [
-            'connected' => ['success', __('Connected. The plugin now checks with your own allowance.', 'internetdata')],
+            'connected' => ['success', __('Connected. The plugin now checks on your organization\'s quota.', 'internetdata')],
             'disconnected' => ['success', __('Disconnected. The plugin is back to checking without an account, which catches no VPNs or proxies.', 'internetdata')],
             'nokey' => ['error', __('Paste a key first.', 'internetdata')],
             /* translators: %s: the reason, as InternetData gave it. */

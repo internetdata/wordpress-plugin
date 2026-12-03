@@ -22,7 +22,7 @@ final class Diagnostics
     public const OPTION = 'internetdata_diagnostics';
     private const REWRITE_AFTER = HOUR_IN_SECONDS;
 
-    /** A lookup that failed: the key, the allowance or the API. */
+    /** A lookup that failed: the key, the quota or the API. */
     public function lookupFailed(InternetDataException $error): void
     {
         // Compared by kind alone: a timeout's message names its milliseconds, which differ every time.
@@ -41,8 +41,8 @@ final class Diagnostics
     }
 
     /**
-     * Whether the visitor's lookup came past the organization's lookups with every field, a free key's day
-     * or a paid plan's overage cap, which fails it until they reset or the cap is raised.
+     * Whether the visitor's lookup came past the organization's quota or a paid plan's overage cap, which
+     * fails it until the quota resets or the cap is raised.
      */
     public function capReached(bool $reached): void
     {
@@ -84,7 +84,7 @@ final class Diagnostics
         }
     }
 
-    /** Whether the failure is the site's to fix: a key refused, or an allowance spent. */
+    /** Whether the failure is the site's to fix: a key refused, or a quota spent. */
     public static function needsOwner(string $kind): bool
     {
         return in_array($kind, [ErrorKind::Unauthorized->value, ErrorKind::Forbidden->value, ErrorKind::QuotaExceeded->value], true);

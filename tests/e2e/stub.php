@@ -1,9 +1,9 @@
 <?php
 
 // A stand-in for the InternetData API, answering the addresses the e2e scenarios use in the shapes the
-// real API answers them, by plan: no key (its fewer fields), a free-plan key within the day's full
-// answers (`free-key`), one past them (`day-spent`), a paid key past its organization's overage cap
-// (`cap-reached`), or any other key as a paid one.
+// real API answers them, by plan: no key (its fewer fields), a free-plan key, which answers the same
+// on its quota (`free-key`), one past it (`quota-spent`), a paid key past its organization's overage
+// cap (`cap-reached`), or any other key as a paid one.
 // Every request is appended to /tmp/stub.log, so a scenario can count lookups. Run with `php -S`.
 
 declare(strict_types=1);
@@ -55,20 +55,19 @@ if ($path === '/api/v1/entitlement') {
     if ($key === '' || $key === 'bad-key') {
         reply(401, ['error' => 'invalid API key']);
     }
-    $free = $key === 'free-key' || $key === 'day-spent';
-    // A free key's usage is the UTC day's full answers, which the next midnight resets.
-    $dayStart = intdiv(time(), 86400) * 86400;
+    $free = $key === 'free-key' || $key === 'quota-spent';
+    // A free key's usage is a quota, as a paid key's is.
     reply(200, [
         'org_id' => '85bb51e4-2eb6-4a31-8e4d-02ba8b98fe61',
         'apikey' => ['id' => '0ab424cc-7619-4dad-b027-afacdc2cedb0', 'expires' => null, 'allowed_cidrs' => []],
         'plan' => ['key' => $free ? 'free' : 'max', 'name' => $free ? 'Free' : 'Max', 'tier' => $free ? 'free' : 'max'],
         'usage' => $free
             ? [
-                'requests' => $key === 'day-spent' ? 600 : 37,
+                'requests' => $key === 'quota-spent' ? 600 : 37,
                 'quota' => 600,
-                'hard_limit' => null,
-                'window_start' => gmdate('Y-m-d\\TH:i:s\\Z', $dayStart),
-                'window_end' => gmdate('Y-m-d\\TH:i:s\\Z', $dayStart + 86400),
+                'hard_limit' => 600,
+                'window_start' => '2026-12-01T00:00:00Z',
+                'window_end' => '2027-01-01T00:00:00Z',
             ]
             : [
                 'requests' => 1240,
@@ -185,7 +184,7 @@ $full = ['ip' => $ip, 'is_bogon' => false] + $paid + $free + $paidDetails + $det
     'abuse' => ['email' => 'abuse@' . $asn['domain'], 'name' => $asn['name'], 'phone' => '', 'address' => '',
         'country' => $location['country'], 'network' => $asn['prefix'], 'validated' => true, 'unvalidated_since' => ''],
 ];
-// A paid answer or a free key's full one adds a verdict on the User-Agent sent with it: Googlebot is borne
+// A paid answer adds a verdict on the User-Agent sent with it: Googlebot is borne
 // out only on Google's crawler address.
 if ($agent !== '') {
     $crawler = str_contains($agent, 'Googlebot');
@@ -199,9 +198,9 @@ if ($key === '') {
     reply(200, $keyless);
 }
 if ($key === 'free-key') {
-    reply(200, $full + ['cap_reached' => false]);
+    reply(200, $keyless + ['cap_reached' => false]);
 }
-if ($key === 'day-spent') {
+if ($key === 'quota-spent') {
     reply(200, $keyless + ['cap_reached' => true]);
 }
 if ($key === 'cap-reached') {

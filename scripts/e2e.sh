@@ -187,25 +187,25 @@ check "a listed country, with the country's message" "$out" "$COUNTRY"
 check_not "  ... letting the rest through" "$(visit "$CLEAN" http://wp/wp-login.php -d 'log=x&pwd=y')" "your country"
 settings "{\"signals\":[\"hosting\"],\"areas\":$(areas login block)}"
 out="$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
-check_not "hosting cannot be blocked without a paid plan or a free key" "$out" "$MESSAGE"
+check_not "hosting cannot be blocked without a paid plan" "$out" "$MESSAGE"
 check "  ... and the settings say so" "$(wp option get internetdata_diagnostics --format=json)" '"gaps":\{"signals":\["hosting"\]'
 wp option delete internetdata_diagnostics > /dev/null
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block)}"
 out="$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
-check_not "VPNs cannot be blocked without a paid plan or a free key" "$out" "$MESSAGE"
+check_not "VPNs cannot be blocked without a paid plan" "$out" "$MESSAGE"
 check "  ... and the settings say so" "$(wp option get internetdata_diagnostics --format=json)" '"gaps":\{"signals":\["vpn"\]'
 # Before WooCommerce, whose activation sends the next admin page to its own setup.
 wp option update internetdata_api_key free-key > /dev/null
 visit "$CLEAN" -c /tmp/inetd-admin http://wp/wp-login.php -d 'log=admin&pwd=correct-horse&wp-submit=Log+In' > /dev/null
 out="$(visit "$CLEAN" -b /tmp/inetd-admin 'http://wp/wp-admin/options-general.php?page=internetdata')"
 check "a free-plan key's account card names the plan as the API does" "$out" "Connected, on the Free plan\\."
-check "  ... and counts the day's checks with every signal, to when they reset" "$out" "37 of 600 checks with every signal today, resetting at "
+check "  ... and counts its quota as a paid plan's" "$out" "37 of 600 checks used this period, which resets on "
 check "  ... and offers every signal for a paid plan" "$out" "Upgrade for every signal"
-wp option update internetdata_api_key day-spent > /dev/null
+wp option update internetdata_api_key quota-spent > /dev/null
 visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In' > /dev/null
 out="$(visit "$CLEAN" -b /tmp/inetd-admin 'http://wp/wp-admin/options-general.php?page=internetdata')"
-check "a free-plan key past the day's full answers says visitors aren't checked until the reset" "$out" "Today&#039;s checks with every signal are used, so visitors aren&#039;t checked until "
-check "  ... and its notice says the organization's checks with every signal are used up" "$out" "notice-error\"><p>InternetData: your organization&#039;s checks with every signal are used up, so visitors are let through unchecked until they reset"
+check "a free-plan key past its quota counts it spent" "$out" "600 of 600 checks used this period"
+check "  ... and its notice says the organization's quota is used up" "$out" "notice-error\"><p>InternetData: your organization&#039;s quota is used up, so visitors are let through unchecked until it resets"
 check_not "  ... naming no overage cap" "$out" "overage cap"
 wp option delete internetdata_api_key > /dev/null
 
@@ -258,7 +258,7 @@ check "and serves a clean one" "$out" "^HTTP/1.1 200"
 check "  ... with the browser check for a cached copy" "$out" "internetdata-check-js"
 out="$(visit "$GOOGLEBOT" http://wp/)"
 check "Googlebot is never refused, though its network is hosting" "$out" "^HTTP/1.1 200"
-# Only a paid answer, or a free key's full one, says whose bot an address is.
+# Only a paid answer says whose bot an address is.
 wp option update internetdata_api_key max-key > /dev/null
 settings "{\"signals\":[\"country\"],\"countries\":\"RU\",\"areas\":$(areas pages block),\"pages_scope\":\"site\"}"
 out="$(visit "$YANDEXBOT" http://wp/)"
@@ -429,15 +429,18 @@ echo "==> with a key"
 wp option update internetdata_api_key free-key > /dev/null
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block)}"
 out="$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
-check "a free-plan key within the day's full answers blocks VPNs" "$out" "$MESSAGE"
+check_not "a free-plan key cannot block VPNs" "$out" "$MESSAGE"
+check "  ... and the settings say so" "$(wp option get internetdata_diagnostics --format=json)" '"gaps":\{"signals":\["vpn"\]'
+wp option delete internetdata_diagnostics > /dev/null
+wp option update internetdata_api_key max-key > /dev/null
 settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas login block),\"min_hits\":3}"
 out="$(visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
 check_not "  ... and counts proxy sightings, letting one seen fewer times through" "$out" "$MESSAGE"
-wp option update internetdata_api_key day-spent > /dev/null
+wp option update internetdata_api_key quota-spent > /dev/null
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block)}"
 out="$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
-check_not "a free-plan key past the day's full answers cannot block VPNs" "$out" "$MESSAGE"
-check "  ... and the settings say its checks with every signal are used up" "$(wp option get internetdata_diagnostics --format=json)" '"cap":\{"reached":true'
+check_not "a free-plan key past its quota cannot block VPNs" "$out" "$MESSAGE"
+check "  ... and the settings say its quota is used up" "$(wp option get internetdata_diagnostics --format=json)" '"cap":\{"reached":true'
 wp option update internetdata_api_key cap-reached > /dev/null
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block)}"
 out="$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
@@ -452,7 +455,7 @@ check_not "  ... and the cap's note is gone" "$(wp option get internetdata_diagn
 echo "==> failing open and closed"
 wp option update internetdata_api_key spent-key > /dev/null
 settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"fail_closed\":false}"
-check_not "a spent allowance lets visitors through" "$(visit "$TOR" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
+check_not "a spent quota lets visitors through" "$(visit "$TOR" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
 check "  ... and tells the site owner" "$(wp option get internetdata_diagnostics --format=json)" '"kind":"quota_exceeded"'
 settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"fail_closed\":true}"
 check "failing closed refuses them" "$(visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"

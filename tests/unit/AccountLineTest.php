@@ -14,8 +14,6 @@ use InternetData\WordPress\Vendor\InternetData\EntitlementUsage;
 
 final class AccountLineTest extends TestCase
 {
-    private const NOW = '2026-11-28T12:00:00Z';
-
     private function account(string $plan, int $requests, int $quota, string $windowEnd): Entitlement
     {
         return new Entitlement(
@@ -34,33 +32,15 @@ final class AccountLineTest extends TestCase
 
     private function line(Entitlement $account): string
     {
-        return AccountLine::of($account, strtotime(self::NOW));
+        return AccountLine::of($account);
     }
 
-    /** A free key's usage is the day's checks with every signal, which resets when the window ends. */
-    public function testAFreeKeyCountsTheDaysChecksWithEverySignalToTheReset(): void
+    /** A free key's usage is a quota, read as a paid plan's. */
+    public function testAFreeKeyCountsItsQuotaAsAPaidPlanDoes(): void
     {
         $this->assertSame(
-            '37 of 600 checks with every signal today, resetting at 00:00.',
-            $this->line($this->account('free', 37, 600, '2026-11-29T00:00:00Z')),
-        );
-    }
-
-    /** Past them come the basics, as a check without a key gets. */
-    public function testASpentDayChecksNoVisitorUntilTheReset(): void
-    {
-        $this->assertSame(
-            'Today\'s checks with every signal are used, so visitors aren\'t checked until 00:00.',
-            $this->line($this->account('free', 600, 600, '2026-11-29T00:00:00Z')),
-        );
-    }
-
-    /** An entitlement cached past its window's end describes a day that is over. */
-    public function testAnEntitlementReadBeforeTheResetSaysTheChecksHaveEverySignalAgain(): void
-    {
-        $this->assertSame(
-            'A new day\'s checks have every signal again.',
-            $this->line($this->account('free', 600, 600, '2026-11-28T00:00:00Z')),
+            '37 of 600 checks used this period, which resets on 2026-12-28.',
+            $this->line($this->account('free', 37, 600, '2026-12-28T00:00:00Z')),
         );
     }
 

@@ -43,7 +43,7 @@ InternetData\WordPress\Plugin::boot();
  * What InternetData answers about the visitor behind this request, for a theme or another plugin:
  * the lookup as the API sends it (`location`, `asn`, `company`, `is_tor`, `is_vpn`, ...), or null when
  * the visitor's address could not be read, the allowlist covers it, or the lookup failed. Looked up
- * once a request, and counted against the site's allowance like any check.
+ * once a request, and counted against the site's quota like any check.
  *
  * @return array<string, mixed>|null
  */

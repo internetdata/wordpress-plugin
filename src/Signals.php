@@ -13,9 +13,9 @@ defined('ABSPATH') || exit;
  *
  * Each signal is one member of a lookup answer, and which plans answer it is the API's to say. A lookup
  * without a key carries Tor, relays and where the address is, to the country; a paid plan answers every
- * field, VPNs, proxies and hosting among them, with the detail behind each. A free key's account also
- * gets full answers on its first lookups each day. Past them, as past a paid plan's overage cap, the
- * answer has the basics and `cap_reached`, which the SDK raises, so the check fails.
+ * field, VPNs, proxies and hosting among them, with the detail behind each. A free key answers what no
+ * key does, on its organization's quota. Past a quota, or a paid plan's overage cap, the answer has the
+ * basics and `cap_reached`, which the SDK raises, so the check fails.
  */
 final class Signals
 {
@@ -156,7 +156,7 @@ final class Signals
 
     /**
      * Whether a plan tier answers a signal on every lookup; null tier is a client with no key, and
-     * `free` the free plan's, which answers every signal only on its account's first lookups each day.
+     * `free` the free plan's, which answers what no key does.
      */
     public static function served(string $signal, ?string $tier): bool
     {

@@ -324,7 +324,7 @@ final class Detector
             $this->claims()->note($ip, $agent, $lookup->result->userAgent?->verdict);
         }
         if ($lookup === null || $lookup->result === null) {
-            // Past the organization's checks with every signal the SDK raises on the answer, and the core
+            // Past the organization's quota the SDK raises on the answer, and the core
             // lets the visitor through (refuses under fail closed) and logs it: the settings say why.
             if ($lookup?->error instanceof CapReachedException) {
                 $this->diagnostics->capReached(true);
