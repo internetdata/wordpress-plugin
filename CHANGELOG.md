@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.2.7 - 2026-12-03
+
+### Fixes
+
+- Take SDK 3.2.0: the PHP SDK that reads the Reverse fields ([`2bb5d56`](https://github.com/internetdata/wordpress-plugin/commit/2bb5d569b18cb602d2ec0579a2945ae577363901))
+  - Takes the InternetData PHP SDK 3.2.0, which reads the API's newest fields. Visitors are checked as before.
+
 ## 1.2.6 - 2026-11-30
 
 ### Fixes

@@ -4,7 +4,7 @@ Tags: block countries, geo redirect, geolocation, vpn, woocommerce
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.2.6
+Stable tag: 1.2.7
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -114,6 +114,9 @@ It sends visitors' IP addresses to InternetData for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.2.7 =
+* Takes the InternetData PHP SDK 3.2.0, which reads the API's newest fields. Visitors are checked as before.
 
 = 1.2.6 =
 * Takes the InternetData PHP SDK 3.1.0. A plan the API adds later shows on the account card instead of failing it.
