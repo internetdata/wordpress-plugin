@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.2.8 - 2026-12-03
+
+### Fixes
+
+- A free key checks what no key does, on its organization's quota ([`cc83104`](https://github.com/internetdata/wordpress-plugin/commit/cc83104de1bc6f3e21b303abaa4b87b10c1919a9))
+  - A free key checks what a site with no key does, on your organization's quota, and VPNs, proxies, hosting and forged crawlers need a paid plan. The account card counts the free plan's quota as it counts a paid plan's.
+
 ## 1.2.7 - 2026-12-03
 
 ### Fixes
