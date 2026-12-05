@@ -100,12 +100,12 @@ $free = [
     'is_bittorrent' => false,
 ];
 $paid = [
-    'is_vpn' => false, 'is_resproxy' => false, 'is_dcproxy' => false, 'is_mobproxy' => false, 'is_pubproxy' => false,
+    'is_vpn' => false, 'is_resproxy' => false, 'is_dcproxy' => false, 'is_ispproxy' => false, 'is_mobproxy' => false, 'is_pubproxy' => false,
     'is_hosting' => false, 'is_cdn' => false,
 ];
 $details = ['tor' => (object) [], 'relay' => (object) []];
 $paidDetails = [
-    'vpn' => (object) [], 'resproxy' => (object) [], 'dcproxy' => (object) [], 'mobproxy' => (object) [],
+    'vpn' => (object) [], 'resproxy' => (object) [], 'dcproxy' => (object) [], 'ispproxy' => (object) [], 'mobproxy' => (object) [],
     'pubproxy' => (object) [], 'hosting' => (object) [], 'cdn' => (object) [], 'carrier' => (object) [],
     'satellite' => (object) [], 'ssh' => (object) [], 'smtp' => (object) [], 'web' => [],
     'dns_resolver' => (object) [], 'bittorrent' => (object) [], 'bot' => (object) [],

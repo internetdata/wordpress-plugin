@@ -35,6 +35,15 @@ final class SignalsTest extends TestCase
         );
     }
 
+    /** An ISP proxy is its own signal: its listing counts no sightings, so a count leaves it alone. */
+    public function testAnIspProxyIsItsOwnSignal(): void
+    {
+        $this->assertSame([['isIspproxy' => true]], Signals::condition(['ispproxy'], 3));
+        $isp = self::answer(['isIspproxy' => true]);
+        $this->assertTrue(Condition::matches(Signals::condition(['ispproxy'], 3, $isp), $isp));
+        $this->assertFalse(Condition::matches(Signals::condition(['dcproxy'], 1, $isp), $isp));
+    }
+
     /** Forged crawlers is the agent's verdict, and an answer with none, the free plan's, lacks it. */
     public function testForgedCrawlersReadTheAgentsVerdict(): void
     {
@@ -73,7 +82,7 @@ final class SignalsTest extends TestCase
         foreach (['country', 'tor', 'relay'] as $signal) {
             $this->assertTrue(Signals::served($signal, null), "{$signal} without a key");
         }
-        foreach (['vpn', 'pubproxy', 'resproxy', 'mobproxy', 'dcproxy', 'hosting'] as $signal) {
+        foreach (['vpn', 'pubproxy', 'resproxy', 'mobproxy', 'dcproxy', 'ispproxy', 'hosting'] as $signal) {
             $this->assertFalse(Signals::served($signal, null), "{$signal} without a key");
             $this->assertFalse(Signals::served($signal, 'free'), "{$signal} on a free-plan key");
             $this->assertTrue(Signals::served($signal, 'starter'), "{$signal} on a paid plan");

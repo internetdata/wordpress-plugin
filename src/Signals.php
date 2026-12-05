@@ -31,6 +31,7 @@ final class Signals
         'resproxy' => ['member' => 'isResproxy', 'detail' => 'resproxy', 'needs' => self::NEEDS_PAID],
         'mobproxy' => ['member' => 'isMobproxy', 'detail' => 'mobproxy', 'needs' => self::NEEDS_PAID],
         'dcproxy' => ['member' => 'isDcproxy', 'detail' => 'dcproxy', 'needs' => self::NEEDS_PAID],
+        'ispproxy' => ['member' => 'isIspproxy', 'detail' => 'ispproxy', 'needs' => self::NEEDS_PAID],
         // A paid answer's alone: a keyless one carries neither is_hosting nor the network's type.
         'hosting' => ['member' => 'isHosting', 'detail' => 'hosting', 'needs' => self::NEEDS_PAID],
         'relay' => ['member' => 'isRelay', 'detail' => 'relay', 'needs' => self::NEEDS_NOTHING],
@@ -56,6 +57,7 @@ final class Signals
             'resproxy' => __('Residential proxies', 'internetdata'),
             'mobproxy' => __('Mobile proxies', 'internetdata'),
             'dcproxy' => __('Datacenter proxies', 'internetdata'),
+            'ispproxy' => __('ISP proxies', 'internetdata'),
             'hosting' => __('Hosting and cloud servers', 'internetdata'),
             'relay' => __('Privacy relays', 'internetdata'),
             'spoofed' => __('Forged crawlers', 'internetdata'),
@@ -77,6 +79,7 @@ final class Signals
             'resproxy' => __('Home connections rented out as proxies.', 'internetdata'),
             'mobproxy' => __('Phone connections rented out as proxies. Carriers share these addresses with ordinary customers.', 'internetdata'),
             'dcproxy' => __('Proxies running in datacenters.', 'internetdata'),
+            'ispproxy' => __('Proxies running in datacenters on address space an internet service provider registers or announces, so they look like home connections.', 'internetdata'),
             'hosting' => __('Servers at hosting and cloud providers, where bots and scripts run.', 'internetdata'),
             'relay' => __('iCloud Private Relay and company web gateways. Mostly ordinary people.', 'internetdata'),
             'spoofed' => __('Visitors whose browser claims to be a crawler, such as Googlebot, from an address that crawler does not use. A user agent naming a crawler goes with the lookup, for at most four of them per address while answers are kept.', 'internetdata'),
