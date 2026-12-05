@@ -2,6 +2,14 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.3.0 - 2026-12-05
+
+### Features
+
+- ISP proxies: a signal of their own, off until an area turns it on ([`d084462`](https://github.com/internetdata/wordpress-plugin/commit/d08446243df85b20624a9e5e2aeacc503f995942))
+  - Each area can act on ISP proxies, proxy servers in datacenters on address space an internet service provider registers or announces, on a paid plan. It is off until you tick it.
+- Take SDK 3.3.0: the PHP SDK that reads ISP proxies ([`f02f849`](https://github.com/internetdata/wordpress-plugin/commit/f02f849c293f511cdb9ca4beb886b47f4511cd73))
+
 ## 1.2.8 - 2026-12-03
 
 ### Fixes

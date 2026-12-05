@@ -4,7 +4,7 @@ Tags: block countries, geo redirect, geolocation, vpn, woocommerce
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.2.8
+Stable tag: 1.3.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -114,6 +114,9 @@ It sends visitors' IP addresses to InternetData for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.3.0 =
+* Each area can act on ISP proxies, proxy servers in datacenters on address space an internet service provider registers or announces, on a paid plan. It is off until you tick it. Takes the InternetData PHP SDK 3.3.0, which reads them.
 
 = 1.2.8 =
 * A free key checks what a site with no key does, on your organization's quota, and VPNs, proxies, hosting and forged crawlers need a paid plan. The account card counts the free plan's quota as it counts a paid plan's.
