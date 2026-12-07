@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.3.1 - 2026-12-07
+
+### Fixes
+
+- Take SDK 3.4.0: a spent quota is logged once a minute ([`50752a9`](https://github.com/internetdata/wordpress-plugin/commit/50752a9e5df94a77e99d31dd5501d653b3ec2e97))
+  - A site whose organization's quota ran out now hears of it in its PHP error log as well as in the settings, at most once a minute.
+
 ## 1.3.0 - 2026-12-05
 
 ### Features
