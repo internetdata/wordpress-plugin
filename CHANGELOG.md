@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.3.3 - 2026-12-09
+
+### Fixes
+
+- Tested up to WordPress 7.2 ([`c0d3ff9`](https://github.com/internetdata/wordpress-plugin/commit/c0d3ff9c3517c2e2d424a6d2a44264c232a22d41))
+
 ## 1.3.2 - 2026-12-08
 
 ### Fixes
