@@ -24,9 +24,15 @@ const INTERNETDATA_FILE = __FILE__;
 define('INTERNETDATA_DIR', plugin_dir_path(__FILE__));
 
 // WordPress refuses to activate the plugin below its PHP, but a site moved to an older PHP afterwards
-// would still load it: say so instead of failing every request.
+// would still load it: say so, on the Dashboard and Plugins screens to whoever manages plugins, instead
+// of failing every request.
 if (PHP_VERSION_ID < 80200) {
     add_action('admin_notices', static function (): void {
+        $screen = get_current_screen();
+        $where = $screen !== null && in_array($screen->id, ['dashboard', 'plugins'], true);
+        if (!$where || !current_user_can('activate_plugins')) {
+            return;
+        }
         printf(
             '<div class="notice notice-error"><p>%s</p></div>',
             esc_html__('InternetData needs PHP 8.2 or newer, and is doing nothing until the site runs it.', 'internetdata')
