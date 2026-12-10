@@ -77,7 +77,7 @@ Connecting takes one click: sign in on internetdata.io in the tab that opens and
 
 = Will I lock myself out? =
 
-Not through the sign-in area while "Administrators can always sign in" is ticked, as it is by default. The settings page also shows what your own connection looks like, so you can add your address to the allowlist before you turn anything on. If you ever need to, deleting the plugin's folder from wp-content/plugins turns it off.
+Not through the sign-in area while "Administrators can always sign in" is ticked, as it is by default. The settings page also checks your own connection when you ask, so you can add your address to the allowlist before you turn anything on. If you ever need to, deleting the plugin's folder from wp-content/plugins turns it off.
 
 = How do I block or allow countries? =
 
@@ -204,7 +204,7 @@ It sends visitors' IP addresses to InternetData for the areas you turn on, and a
 This plugin uses the InternetData API, run by InternetData (https://internetdata.io), to tell where an IP address is and what kind of network it belongs to.
 
 * When a visitor uses an area you turned on (signs in, creates an account, asks for a password reset, comments, sends a contact form, places an order or opens a protected page), the plugin sends the visitor's IP address, with your API key if you added one, to https://api.internetdata.io. The answer is kept on your site for six hours, so the same address is not sent again within that time. While an area blocks forged crawlers, a user agent naming a crawler is sent with the address, for at most four such user agents per address in six hours, and the answer is kept for that address and user agent.
-* When you open the plugin's settings page, it sends your own IP address the same way, and reads your plan and usage with your API key.
+* When you click Check my address on the plugin's settings page, it sends your own IP address the same way. Opening that page reads your plan and usage with your API key.
 * When you click Connect with InternetData, the plugin asks https://internetdata.io for a sign-in code and opens https://app.internetdata.io in your browser, where you sign in and pick an API key, which is then sent back to your site.
 
 InternetData's terms of service: https://internetdata.io/terms. Its privacy policy: https://internetdata.io/privacy.
