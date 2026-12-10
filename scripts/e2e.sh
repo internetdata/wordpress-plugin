@@ -161,6 +161,17 @@ docker exec "${run}-cli" sh -c "mkdir -p /var/www/html/wp-content/mu-plugins && 
 echo "==> activation"
 check "the activity table exists" "$(wp db query "SHOW TABLES LIKE 'wp_internetdata_activity'" --skip-column-names)" "wp_internetdata_activity"
 check "the purge is scheduled" "$(wp cron event list --fields=hook --format=csv)" "internetdata_purge_activity"
+# A creation that fails, here dbDelta handed no query, leaves the schema unrecorded, so the next
+# request makes the table.
+wp db query "DROP TABLE wp_internetdata_activity"
+wp option delete internetdata_schema > /dev/null
+docker exec "${run}-cli" sh -c "printf '%s\\n' '<?php' \"add_filter('dbdelta_create_queries', '__return_empty_array');\" \
+    > /var/www/html/wp-content/mu-plugins/e2e-nodelta.php"
+wp eval 'echo "ran";' > /dev/null
+check "a table that failed to create leaves the schema unrecorded" "$(wp option get internetdata_schema 2>/dev/null || true)" "^$"
+docker exec "${run}-cli" rm /var/www/html/wp-content/mu-plugins/e2e-nodelta.php
+wp eval 'echo "ran";' > /dev/null
+check "  ... so the next request makes it" "$(wp db query "SHOW TABLES LIKE 'wp_internetdata_activity'" --skip-column-names)" "wp_internetdata_activity"
 check "a site with nothing set checks nothing" "$(visit "$TOR" http://wp/)" "^HTTP/1.1 200"
 
 echo "==> sign-in, with no key"

@@ -29,7 +29,10 @@ final class ActivityLog
         return $wpdb->prefix . 'internetdata_activity';
     }
 
-    /** Creates or updates the table, once per schema version. */
+    /**
+     * Creates or updates the table, once per schema version. The version is recorded only once the
+     * table is there, so a creation that failed is tried again on the next request.
+     */
     public static function install(): void
     {
         if (get_option(self::VERSION_OPTION) === self::SCHEMA_VERSION) {
@@ -59,6 +62,10 @@ final class ActivityLog
   UNIQUE KEY seen (ip,area,action,bucket),
   KEY last_seen (last_seen)
 ) {$collate};");
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- whether dbDelta made the plugin's own table, read once per schema version.
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))) !== $table) {
+            return;
+        }
         update_option(self::VERSION_OPTION, self::SCHEMA_VERSION, true);
     }
 
