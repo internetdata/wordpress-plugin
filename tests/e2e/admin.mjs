@@ -46,6 +46,8 @@ try {
 
     await page.goto(`${site}/wp-admin/options-general.php?page=internetdata`);
     check('the self-check names the address', (await page.textContent('#inetd-connection')).includes('185.220.101.1'));
+    check('  ... and checks it only when asked', !(await page.textContent('#inetd-connection')).includes('Tor'));
+    await Promise.all([page.waitForURL(/internetdata_check=/), page.click('#inetd-connection a.button')]);
     check('  ... and says it is Tor', (await page.textContent('#inetd-connection')).includes('Tor'));
     check('an unconnected site offers Connect', await page.isVisible('#inetd-connect'));
     check('VPNs, hosting and the proxies need a paid plan', (await page.textContent('.inetd-signals')).includes(paidBadge));
