@@ -2,6 +2,14 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.3.4 - 2026-12-10
+
+### Fixes
+
+- Retry the activity table when its creation fails ([`484e2f3`](https://github.com/internetdata/wordpress-plugin/commit/484e2f3a34fc119a4e01cab606cd493304f7b645))
+- Check the administrator's address only when they ask ([`e8b48ec`](https://github.com/internetdata/wordpress-plugin/commit/e8b48ecc312ea26491835ae11ad8b015a5ae967d))
+- Show the PHP notice only to those who can act on it ([`2e4632c`](https://github.com/internetdata/wordpress-plugin/commit/2e4632c9bb85ea8c012308548f5528e975c33ca4))
+
 ## 1.3.3 - 2026-12-09
 
 ### Fixes
