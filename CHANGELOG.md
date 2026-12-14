@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.4.0 - 2026-12-14
+
+### Features
+
+- Check Fluent Forms submissions in the Contact forms area ([`60a5f42`](https://github.com/internetdata/wordpress-plugin/commit/60a5f42bdac4b465f3ece659cb193500f66c85a8))
+
 ## 1.3.5 - 2026-12-11
 
 ### Fixes
