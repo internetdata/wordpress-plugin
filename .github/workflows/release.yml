@@ -1,10 +1,13 @@
 name: Release
 
 # A v<version> tag publishes the zip and its CHANGELOG.md section as the tag's GitHub Release, then
-# commits the build to wordpress.org's SVN; run by hand with a tag, it does the SVN commit alone.
+# commits the build to wordpress.org's SVN; run by hand with a tag, it does the SVN commit alone. A push
+# to main that changes .wordpress-org/ commits the listing's assets alone, so they need no release.
 on:
   push:
     tags: ['v*']
+    branches: [main]
+    paths: ['.wordpress-org/**']
   workflow_dispatch:
     inputs:
       tag:
@@ -16,7 +19,7 @@ permissions:
 
 jobs:
   github-release:
-    if: github.event_name == 'push'
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -42,12 +45,17 @@ jobs:
           fi
 
   # Skips with a notice until the repo has the SVN secrets: a plugin wordpress.org hasn't approved has none.
+  # One SVN commit at a time, since a release that changes .wordpress-org/ pushes main and its tag together.
   wordpress-org:
     needs: github-release
     if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
+    concurrency:
+      group: wordpress-org-svn
+      cancel-in-progress: false
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
+      ASSETS_ONLY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'y' || 'n' }}
       SVN_URL: https://plugins.svn.wordpress.org/internetdata
     steps:
       - uses: actions/checkout@v7
@@ -65,14 +73,14 @@ jobs:
             echo "::notice::No SVN_USERNAME and SVN_PASSWORD secrets, so nothing goes to wordpress.org"
           fi
       - name: The tag is the version and the readme's Stable tag
-        if: steps.creds.outputs.ok == 'y'
+        if: steps.creds.outputs.ok == 'y' && env.ASSETS_ONLY == 'n'
         run: |
           v="${TAG#v}"
           grep -q "^ \* Version: ${v}$" internetdata.php || { echo "${TAG} is not internetdata.php's Version"; exit 1; }
           grep -q "^Stable tag: ${v}$" readme.txt || { echo "readme.txt's Stable tag is not ${v}"; exit 1; }
-      - if: steps.creds.outputs.ok == 'y'
+      - if: steps.creds.outputs.ok == 'y' && env.ASSETS_ONLY == 'n'
         run: ./scripts/build.sh --no-zip
-      - name: Commit trunk, the tag and the assets
+      - name: Commit trunk, the tag and the assets, or the assets alone
         if: steps.creds.outputs.ok == 'y'
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
@@ -80,20 +88,36 @@ jobs:
         run: |
           v="${TAG#v}"
           command -v svn > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq subversion; }
+          if [ "$ASSETS_ONLY" = y ]; then
+            paths=(assets)
+            message="Assets from $(git rev-parse --short HEAD)"
+          else
+            paths=(trunk assets)
+            message="Release ${v}"
+          fi
           svn checkout -q --depth immediates "$SVN_URL" svn
-          svn update -q --set-depth infinity svn/trunk svn/assets
-          rsync -a --delete --exclude .svn "dist/internetdata/" svn/trunk/
+          svn update -q --set-depth infinity "${paths[@]/#/svn/}"
+          if [ "$ASSETS_ONLY" = n ]; then
+            rsync -a --delete --exclude .svn "dist/internetdata/" svn/trunk/
+          fi
           rsync -a --delete --exclude .svn .wordpress-org/ svn/assets/
           cd svn
-          svn add -q --force trunk assets
+          svn add -q --force "${paths[@]}"
           svn status | awk '/^!/ { print $2 }' | xargs -r svn rm -q
-          for f in assets/*.png; do [ -e "$f" ] && svn propset -q svn:mime-type image/png "$f"; done
-          for f in assets/*.jpg; do [ -e "$f" ] && svn propset -q svn:mime-type image/jpeg "$f"; done
-          if svn ls "${SVN_URL}/tags/${v}" > /dev/null 2>&1; then
-            echo "tags/${v} is on SVN already: trunk and assets alone change"
-          else
-            svn cp -q trunk "tags/${v}"
+          shopt -s nullglob
+          for f in assets/*.png; do
+            svn propset -q svn:mime-type image/png "$f"
+          done
+          for f in assets/*.jpg; do
+            svn propset -q svn:mime-type image/jpeg "$f"
+          done
+          if [ "$ASSETS_ONLY" = n ]; then
+            if svn ls "${SVN_URL}/tags/${v}" > /dev/null 2>&1; then
+              echo "tags/${v} is on SVN already: trunk and assets alone change"
+            else
+              svn cp -q trunk "tags/${v}"
+            fi
           fi
           svn status
-          svn commit -m "Release ${v}" --username "$SVN_USERNAME" --password "$SVN_PASSWORD" \
+          svn commit -m "$message" --username "$SVN_USERNAME" --password "$SVN_PASSWORD" \
             --non-interactive --no-auth-cache
