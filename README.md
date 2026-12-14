@@ -29,7 +29,7 @@ Nothing is checked until you turn an area on.
 | New accounts | WordPress's registration page, a network's sign-up, WooCommerce's My Account | log, block |
 | Password resets | WordPress's and WooCommerce's | log, block |
 | Comments | comments from visitors who aren't signed in | log, hold for moderation, mark as spam, block |
-| Contact forms | Contact Form 7 and WPForms | log, block |
+| Contact forms | Contact Form 7, WPForms and Fluent Forms | log, block |
 | Checkout | WooCommerce, classic and block checkout, on the signals and on a billing country other than the buyer's | log, hold the order for review, refuse the order |
 | Pages | the whole site, or the post types and path prefixes you choose, for visitors who aren't signed in | log, block with a message or a redirect, geo redirects |
 

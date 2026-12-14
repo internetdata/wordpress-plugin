@@ -7,7 +7,8 @@
 # each plan, failing open and closed, and the answer cache. Then the plugin directory's own Plugin
 # Check over it, and an uninstall.
 #
-#   ./scripts/e2e.sh [--php 8.2] [--wp 7.2.0] [--woocommerce <version>] [--cf7 <version>] [--keep]
+#   ./scripts/e2e.sh [--php 8.2] [--wp 7.2.0] [--woocommerce <version>] [--cf7 <version>]
+#                    [--fluentform <version>] [--keep]
 #
 # The plugins it tests beside are wordpress.org's current releases, unless a version is named: the
 # oldest WordPress the plugin supports needs ones as old as itself.
@@ -24,6 +25,7 @@ php="8.2"
 wpv="7.2.0"
 woocommerce=()
 cf7=()
+fluentform=()
 keep=n
 while [ $# -gt 0 ] ; do
     case "$1" in
@@ -31,8 +33,10 @@ while [ $# -gt 0 ] ; do
         --wp) wpv="$2"; shift 2 ;;
         --woocommerce) woocommerce=(--version="$2"); shift 2 ;;
         --cf7) cf7=(--version="$2"); shift 2 ;;
+        --fluentform) fluentform=(--version="$2"); shift 2 ;;
         --keep) keep=y; shift ;;
-        *) echo "usage: e2e.sh [--php 8.2] [--wp 7.2.0] [--woocommerce <version>] [--cf7 <version>] [--keep]" >&2; exit 1 ;;
+        *) echo "usage: e2e.sh [--php 8.2] [--wp 7.2.0] [--woocommerce <version>] [--cf7 <version>]" \
+            "[--fluentform <version>] [--keep]" >&2; exit 1 ;;
     esac
 done
 
@@ -390,6 +394,21 @@ check "WPForms still applies the filter the plugin hooks" \
     "apply_filters\( 'wpforms_process_initial_errors', \\\$this->errors, \\\$this->form_data \)"
 out="$(docker exec "${run}-cli" sh -c "HTTP_X_FORWARDED_FOR=${TOR} REMOTE_ADDR=10.0.0.2 wp --path=/var/www/html eval 'echo wp_json_encode(apply_filters(\"wpforms_process_initial_errors\", [], [\"id\" => 7, \"settings\" => [\"form_title\" => \"Contact\"]]));'")"
 check "  ... and WPForms then shows the form's error" "$out" '"7":\{"header":".*'"$MESSAGE"
+# Fluent Forms needs WordPress 6.5 from 6.2.18, so a leg below it tests 6.2.17.
+if [ ${#fluentform[@]} -eq 0 ] && [ "$(printf '%s\n' 6.5 "$wpv" | sort -V | head -1)" != 6.5 ] ; then
+    fluentform=(--version=6.2.17)
+fi
+wp plugin install fluentform "${fluentform[@]}" --activate > /dev/null
+ff_table="$(wp db prefix)fluentform_submissions"
+ff="$(wp db query "SELECT id FROM $(wp db prefix)fluentform_forms WHERE title = 'Contact Form Demo'" --skip-column-names)"
+ff_data='names[first_name]=Someone&email=someone@example.com&subject=Hi&message=Hello'
+out="$(visit "$TOR" http://wp/wp-admin/admin-ajax.php -d action=fluentform_submit -d "form_id=${ff}" \
+    --data-urlencode "data=${ff_data}")"
+check "Fluent Forms refuses a Tor visitor with the site's message" "$out" '"_internetdata":".*'"$MESSAGE"
+out="$(visit "$CLEAN" http://wp/wp-admin/admin-ajax.php -d action=fluentform_submit -d "form_id=${ff}" \
+    --data-urlencode "data=${ff_data}")"
+check "  ... and takes a clean one" "$out" '"success":true'
+check "  ... storing only the clean one" "$(wp db query "SELECT COUNT(*) FROM ${ff_table}" --skip-column-names)" '^1$'
 
 echo "==> WooCommerce checkout"
 wp plugin install woocommerce "${woocommerce[@]}" --activate > /dev/null

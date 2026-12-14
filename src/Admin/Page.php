@@ -839,7 +839,7 @@ final class Page
             'register' => [__('New accounts', 'internetdata'), __('WordPress\'s registration page, a network\'s sign-up and WooCommerce\'s My Account.', 'internetdata')],
             'lostpassword' => [__('Password resets', 'internetdata'), __('Asking for a reset email, on WordPress and WooCommerce.', 'internetdata')],
             'comment' => [__('Comments', 'internetdata'), __('Comments from visitors who are not signed in.', 'internetdata')],
-            'forms' => [__('Contact forms', 'internetdata'), __('Contact Form 7 and WPForms submissions.', 'internetdata')],
+            'forms' => [__('Contact forms', 'internetdata'), __('Contact Form 7, WPForms and Fluent Forms submissions.', 'internetdata')],
             'checkout' => [__('Checkout', 'internetdata'), __('WooCommerce orders, classic and block checkout. A held order is paid as usual and then waits On hold, with a note saying why.', 'internetdata')],
             'pages' => [__('Pages', 'internetdata'), __('Viewing the site, for visitors who are not signed in, and sending them on by their country.', 'internetdata')],
             default => [$area, ''],

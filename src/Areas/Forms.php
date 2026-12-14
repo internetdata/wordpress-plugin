@@ -11,7 +11,7 @@ defined('ABSPATH') || exit;
 
 /**
  * Contact forms: Contact Form 7, which refuses a submission it is told is spam and logs why, and
- * WPForms, which shows the form's own error.
+ * WPForms and Fluent Forms, which show the form's own error.
  */
 final class Forms
 {
@@ -22,13 +22,14 @@ final class Forms
     /** Whether any form plugin this area knows is active. */
     public static function available(): bool
     {
-        return defined('WPCF7_VERSION') || function_exists('wpforms');
+        return defined('WPCF7_VERSION') || function_exists('wpforms') || defined('FLUENTFORM_VERSION');
     }
 
     public function register(): void
     {
         add_filter('wpcf7_spam', [$this, 'contactForm7'], 99, 2);
         add_filter('wpforms_process_initial_errors', [$this, 'wpforms'], 99, 2);
+        add_filter('fluentform/validation_errors', [$this, 'fluentForms'], 99, 3);
     }
 
     /**
@@ -74,6 +75,28 @@ final class Forms
         $verdict = $this->detector->judge('forms', ['form' => $title]);
         if ($verdict !== null && $verdict->enforced()) {
             $errors[$form['id']]['header'] = esc_html($this->settings->message($verdict));
+        }
+        return $errors;
+    }
+
+    /**
+     * Fluent Forms raises any error before it stores the entry or sends a notification, and shows one
+     * keyed to no field above the form, as HTML. Marking the entry spam instead would still notify.
+     *
+     * @param mixed $errors
+     * @param mixed $data
+     * @param mixed $form
+     * @return mixed
+     */
+    public function fluentForms($errors, $data = null, $form = null)
+    {
+        if (!is_array($errors) || !is_object($form)) {
+            return $errors;
+        }
+        $title = isset($form->title) ? (string) $form->title : '';
+        $verdict = $this->detector->judge('forms', ['form' => $title]);
+        if ($verdict !== null && $verdict->enforced()) {
+            $errors['_internetdata'] = esc_html($this->settings->message($verdict));
         }
         return $errors;
     }

@@ -33,7 +33,7 @@ Where is that visitor really connecting from, and through what? InternetData loo
 * New accounts: WordPress's registration page, a network's sign-up and WooCommerce's My Account.
 * Password resets, on WordPress and WooCommerce.
 * Comments: block them, hold them for moderation or mark them as spam.
-* Contact forms: Contact Form 7 and WPForms.
+* Contact forms: Contact Form 7, WPForms and Fluent Forms.
 * WooCommerce checkout, classic and block.
 * Pages: the whole site, or the post types and paths you choose, with a message, a redirect or a geo redirect.
 
