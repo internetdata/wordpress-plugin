@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.4.1 - 2026-12-14
+
+### Fixes
+
+- Take Guzzle 8.6.4, which fixes five security advisories ([`8c149c5`](https://github.com/internetdata/wordpress-plugin/commit/8c149c51d217406b4e0f54cc5a261745274705a8))
+
 ## 1.4.0 - 2026-12-14
 
 ### Features
