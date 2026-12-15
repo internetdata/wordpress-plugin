@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.0 - 2026-12-15
+
+### Features
+
+- Add InternetData to WooCommerce's geolocation services ([`5282346`](https://github.com/internetdata/wordpress-plugin/commit/52823464419929ad7e5a3071dea0ce6e96fd6b5f))
+
 ## 1.4.1 - 2026-12-14
 
 ### Fixes
