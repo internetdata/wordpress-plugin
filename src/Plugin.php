@@ -98,6 +98,9 @@ final class Plugin
             $pages->register();
             (new Rest($pages))->register();
         }
+        if ($this->settings->get('woo_geolocation') && Checkout::available()) {
+            (new WooGeolocation($this->settings, Detector::baseUrl()))->register();
+        }
     }
 
     /** Orders in WooCommerce's own tables, and its block checkout, are both handled. */

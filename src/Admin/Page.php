@@ -490,6 +490,21 @@ final class Page
             $this->renderArea($settings, $area, $tier);
         }
         echo '</tbody></table>';
+        if (Checkout::available()) {
+            $this->renderWooGeolocation($settings);
+        }
+    }
+
+    private function renderWooGeolocation(Settings $settings): void
+    {
+        echo '<h2>' . esc_html__('WooCommerce geolocation', 'internetdata') . '</h2>';
+        printf(
+            '<p><label><input type="checkbox" name="%s[woo_geolocation]" value="1"%s> %s</label><br><span class="description">%s</span></p>',
+            esc_attr(Settings::OPTION),
+            checked((bool) $settings->get('woo_geolocation'), true, false),
+            esc_html__('Add InternetData to the services WooCommerce asks for a visitor\'s country', 'internetdata'),
+            esc_html__('For a store whose default customer location is Geolocate, with no MaxMind license key. WooCommerce sends each new visitor\'s address to one service from its list, with your key when one is set, and remembers the country a day.', 'internetdata'),
+        );
     }
 
     private function renderArea(Settings $settings, string $area, ?string $tier): void

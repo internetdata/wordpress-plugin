@@ -55,6 +55,10 @@ Pages takes rules, one per line, that send visitors from the countries listed to
 
 Checkout acts on the signals as every area does, so an order placed through a VPN, a proxy, Tor or a hosting network can be held or refused. Tick "Also catch an order whose billing country is not the country its buyer connects from" and an order billed to one country from an address in another is caught too, on every plan; the order's note names both countries. Travelers trip it as well, so it suits Hold better than Refuse.
 
+## WooCommerce geolocation
+
+A store whose default customer location is Geolocate, with no MaxMind license key and no country header from its CDN, asks a short list of services for each new visitor's country, one at a time in a shuffled order, and keeps each answer a day. Tick "Add InternetData to the services WooCommerce asks for a visitor's country" and InternetData joins that list, through WooCommerce's `woocommerce_geolocation_geoip_apis` filter, with your API key on the request when you added one. The country is answered on every plan, without a key too.
+
 ## The visitor's address
 
 Behind Cloudflare, the plugin believes `CF-Connecting-IP` from Cloudflare's own addresses. Behind a proxy on your server's private network, such as a load balancer or a local nginx, it reads `X-Forwarded-For` from the right, taking the first address that isn't one of your own hops. Anything else in front of the site, with public addresses of its own, has to be named under Advanced > Visitor address, with the header it writes. Until it is, every visitor looks like that proxy.
@@ -94,7 +98,7 @@ It is looked up once a request and counts against the site's quota like any chec
 
 ## What it sends
 
-The plugin calls the InternetData API at `https://api.internetdata.io`. For each area you turn on, it sends the visitor's IP address, and your API key if you added one, when a visitor uses that area, at most once per address every six hours. While an area blocks forged crawlers, it sends the visitor's user agent too when it names a crawler, for at most four such user agents per address every six hours. The settings page also sends your own address the same way when you click Check my address, and reads your plan and usage. Connect with InternetData asks `https://internetdata.io` for a sign-in code and opens `https://app.internetdata.io` in your browser. Nothing else leaves your site. Our terms are at https://internetdata.io/terms and our privacy policy at https://internetdata.io/privacy, and the plugin adds a suggested paragraph to your own privacy policy under Settings > Privacy.
+The plugin calls the InternetData API at `https://api.internetdata.io`. For each area you turn on, it sends the visitor's IP address, and your API key if you added one, when a visitor uses that area, at most once per address every six hours. While an area blocks forged crawlers, it sends the visitor's user agent too when it names a crawler, for at most four such user agents per address every six hours. The settings page also sends your own address the same way when you click Check my address, and reads your plan and usage. With WooCommerce geolocation ticked, WooCommerce sends a new visitor's address the same way whenever it picks InternetData from its list. Connect with InternetData asks `https://internetdata.io` for a sign-in code and opens `https://app.internetdata.io` in your browser. Nothing else leaves your site. Our terms are at https://internetdata.io/terms and our privacy policy at https://internetdata.io/privacy, and the plugin adds a suggested paragraph to your own privacy policy under Settings > Privacy.
 
 ## Building from source
 

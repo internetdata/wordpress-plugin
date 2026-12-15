@@ -26,6 +26,7 @@ Where is that visitor really connecting from, and through what? InternetData loo
 * Hold an order for review when its buyer connects through a VPN, a proxy, Tor or a hosting network, or refuse it at checkout.
 * Catch an order whose billing country isn't the country its buyer connects from.
 * A held order is paid as usual and then waits On hold instead of going to Processing, with a note on the order saying what was found.
+* Geolocation: a store set to Geolocate without a MaxMind license key can add InternetData to the services WooCommerce asks for a visitor's country. It's off until you tick it.
 
 = 🚪 Where it checks =
 
@@ -114,6 +115,9 @@ It sends visitors' IP addresses to InternetData for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.5.0 =
+* WooCommerce geolocation: a store set to Geolocate without a MaxMind license key can add InternetData to the services WooCommerce asks for a visitor's country, under Settings > InternetData. It's off until you tick it.
 
 = 1.4.1 =
 * Takes Guzzle 8.6.4, the HTTP client the plugin ships, which fixes five security advisories.
@@ -218,6 +222,7 @@ It sends visitors' IP addresses to InternetData for the areas you turn on, and a
 This plugin uses the InternetData API, run by InternetData (https://internetdata.io), to tell where an IP address is and what kind of network it belongs to.
 
 * When a visitor uses an area you turned on (signs in, creates an account, asks for a password reset, comments, sends a contact form, places an order or opens a protected page), the plugin sends the visitor's IP address, with your API key if you added one, to https://api.internetdata.io. The answer is kept on your site for six hours, so the same address is not sent again within that time. While an area blocks forged crawlers, a user agent naming a crawler is sent with the address, for at most four such user agents per address in six hours, and the answer is kept for that address and user agent.
+* When you tick "Add InternetData to the services WooCommerce asks for a visitor's country", WooCommerce itself sends a new visitor's IP address, with your API key if you added one, to https://api.internetdata.io whenever it picks InternetData from its list of geolocation services. WooCommerce keeps the country it gets for a day.
 * When you click Check my address on the plugin's settings page, it sends your own IP address the same way. Opening that page reads your plan and usage with your API key.
 * When you click Connect with InternetData, the plugin asks https://internetdata.io for a sign-in code and opens https://app.internetdata.io in your browser, where you sign in and pick an API key, which is then sent back to your site.
 

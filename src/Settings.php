@@ -41,6 +41,7 @@ final class Settings
         'areas' => [],
         'admins_sign_in' => true,
         'checkout_billing' => false,
+        'woo_geolocation' => false,
         'pages_scope' => 'site',
         'pages_post_types' => [],
         'pages_paths' => '',
@@ -216,6 +217,7 @@ final class Settings
         }
         $out['admins_sign_in'] = !empty($input['admins_sign_in']);
         $out['checkout_billing'] = !empty($input['checkout_billing']);
+        $out['woo_geolocation'] = !empty($input['woo_geolocation']);
         $out['pages_scope'] = ($input['pages_scope'] ?? '') === 'selected' ? 'selected' : 'site';
         $types = array_map('sanitize_key', (array) ($input['pages_post_types'] ?? []));
         $out['pages_post_types'] = array_values(array_intersect($types, get_post_types(['public' => true])));

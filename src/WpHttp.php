@@ -29,8 +29,13 @@ final class WpHttp
 
     public static function client(): GuzzleClient
     {
-        $product = sprintf('internetdata-wordpress/%s wordpress/%s', INTERNETDATA_VERSION, get_bloginfo('version'));
-        return new GuzzleClient(['handler' => HandlerStack::create(new self($product))]);
+        return new GuzzleClient(['handler' => HandlerStack::create(new self(self::product()))]);
+    }
+
+    /** The plugin and WordPress, first in the User-Agent of every lookup the site sends. */
+    public static function product(): string
+    {
+        return sprintf('internetdata-wordpress/%s wordpress/%s', INTERNETDATA_VERSION, get_bloginfo('version'));
     }
 
     /** @param array<string, mixed> $options */

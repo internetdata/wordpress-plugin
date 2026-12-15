@@ -20,9 +20,10 @@ function sanitize_key(string $key): string
     return preg_replace('/[^a-z0-9_\-]/', '', strtolower($key)) ?? '';
 }
 
+/** A test sets an option of its own in `$GLOBALS['inetd_options']`. */
 function get_option(string $name, mixed $default = false): mixed
 {
-    return ['time_format' => 'H:i', 'date_format' => 'Y-m-d'][$name] ?? $default;
+    return $GLOBALS['inetd_options'][$name] ?? ['time_format' => 'H:i', 'date_format' => 'Y-m-d'][$name] ?? $default;
 }
 
 function wp_date(string $format, ?int $timestamp = null): string
@@ -33,4 +34,11 @@ function wp_date(string $format, ?int $timestamp = null): string
 function number_format_i18n(int|float $number): string
 {
     return number_format($number);
+}
+
+const INTERNETDATA_VERSION = '0.0.0-test';
+
+function get_bloginfo(string $show = ''): string
+{
+    return $show === 'version' ? '6.9' : '';
 }
