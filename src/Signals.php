@@ -42,6 +42,9 @@ final class Signals
     /** Signals a pool sighting count applies to, where one sighting can be a shared address. */
     public const COUNTED = ['resproxy', 'mobproxy', 'dcproxy'];
 
+    /** Signals a relay's answer is spared: its shared exits sit on hosting networks, and proxy users pass through them too. */
+    public const NOT_FOR_RELAYS = ['hosting', 'pubproxy', 'resproxy', 'mobproxy', 'dcproxy', 'ispproxy'];
+
     /** @return list<string> */
     public static function keys(): array
     {
@@ -91,7 +94,9 @@ final class Signals
     /**
      * The block condition for a set of signals, in the SDK's condition language: a list, so any one
      * signal is enough. A relay is judged by the relay signal alone: iCloud Private Relay, WARP and the
-     * company gateways run on hosting networks, and most of their addresses answer `is_hosting` too.
+     * company gateways run on hosting networks, so most of their addresses answer `is_hosting` too, and a
+     * WARP exit shared by its users answers the proxy flags (104.28.228.77: `is_resproxy` with 974
+     * sightings, 2026-12-15).
      *
      * @param list<string> $signals
      * @param list<string> $countries
@@ -116,8 +121,8 @@ final class Signals
 
     /**
      * One signal's term, or null for one that constrains nothing: countries with none listed, or, when
-     * only the listed countries are let in, a visitor from one of them, or hosting for an answer that is
-     * a relay.
+     * only the listed countries are let in, a visitor from one of them, or hosting or a proxy for an
+     * answer that is a relay.
      *
      * Letting in only some countries means refusing every other, which a condition cannot say: it
      * states what to act on, never what to spare. So that term is the answer's own country when it is
@@ -146,7 +151,7 @@ final class Signals
         if ($signal === 'spoofed') {
             return ['userAgent' => ['verdict' => 'spoofed']];
         }
-        if ($signal === 'hosting' && $answer !== null && $answer->isRelay === true) {
+        if ($answer !== null && $answer->isRelay === true && in_array($signal, self::NOT_FOR_RELAYS, true)) {
             return null;
         }
         $def = self::ALL[$signal];
