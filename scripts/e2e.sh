@@ -215,7 +215,7 @@ visit "$CLEAN" -c /tmp/inetd-admin http://wp/wp-login.php -d 'log=admin&pwd=corr
 out="$(visit "$CLEAN" -b /tmp/inetd-admin 'http://wp/wp-admin/options-general.php?page=internetdata')"
 check "a free-plan key's account card names the plan as the API does" "$out" "Connected, on the Free plan\\."
 check "  ... and counts its quota as a paid plan's" "$out" "37 of 600 checks used this period, which resets on "
-check "  ... and offers every signal for a paid plan" "$out" "Upgrade for every signal"
+check "  ... and offers more signals on a paid plan" "$out" "Upgrade for more signals"
 out="$(visit 81.2.69.160 -b /tmp/inetd-admin 'http://wp/wp-admin/options-general.php?page=internetdata')"
 check "the settings page sends the administrator's address nowhere" "$(lookups 81.2.69.160)" "^0$"
 url="$(grep -o 'href="[^"]*internetdata_check=[^"]*"' <<< "$out" | head -1 | sed 's/^href="//; s/"$//; s/&#038;/\&/g')"

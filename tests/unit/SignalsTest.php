@@ -82,11 +82,29 @@ final class SignalsTest extends TestCase
         foreach (['country', 'tor', 'relay'] as $signal) {
             $this->assertTrue(Signals::served($signal, null), "{$signal} without a key");
         }
-        foreach (['vpn', 'pubproxy', 'resproxy', 'mobproxy', 'dcproxy', 'ispproxy', 'hosting'] as $signal) {
+        foreach (['vpn', 'pubproxy', 'resproxy', 'mobproxy', 'dcproxy', 'ispproxy', 'hosting', 'spoofed'] as $signal) {
             $this->assertFalse(Signals::served($signal, null), "{$signal} without a key");
             $this->assertFalse(Signals::served($signal, 'free'), "{$signal} on a free-plan key");
-            $this->assertTrue(Signals::served($signal, 'starter'), "{$signal} on a paid plan");
         }
+        foreach (['vpn', 'hosting'] as $signal) {
+            $this->assertTrue(Signals::served($signal, 'starter'), "{$signal} on a starter key");
+        }
+        foreach (['pubproxy', 'resproxy', 'mobproxy', 'dcproxy', 'ispproxy', 'spoofed'] as $signal) {
+            $this->assertFalse(Signals::served($signal, 'starter'), "{$signal} on a starter key");
+            $this->assertTrue(Signals::served($signal, 'scale'), "{$signal} on a scale key");
+            $this->assertTrue(Signals::served($signal, 'max'), "{$signal} on a max key");
+        }
+        $this->assertTrue(Signals::served('resproxy', 'a-tier-added-later'), 'an unknown tier reads as the top one');
+    }
+
+    /** Only the top tier carries each proxy's detail, so only it can count sightings. */
+    public function testOnlyTheTopTierCountsSightings(): void
+    {
+        $this->assertFalse(Signals::countsSightings(null));
+        foreach (['free', 'starter', 'scale'] as $tier) {
+            $this->assertFalse(Signals::countsSightings($tier), $tier);
+        }
+        $this->assertTrue(Signals::countsSightings('max'));
     }
 
     /** An answer that flags a proxy but carries no sightings reports a sighting count as a gap. */

@@ -50,7 +50,7 @@ Countries, VPNs, Tor, public proxies, residential proxies, mobile proxies, datac
 
 * No account: try it as it is. It runs your country rules, geo redirects and the billing country check, and checks for Tor and privacy relays.
 * Free account: the same checks, on your organization's quota rather than this server's.
-* Paid plan: every signal, VPNs, hosting and public, residential, mobile and datacenter proxies included, with how often each proxy was seen.
+* Paid plan: more signals, at the volume you need: VPNs and hosting, then public, residential, mobile and datacenter proxies, then how often each proxy was seen.
 
 Connecting takes one click: sign in on internetdata.io in the tab that opens and pick a key. The plans are at https://internetdata.io/pricing.
 

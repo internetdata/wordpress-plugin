@@ -17,7 +17,7 @@ Open Settings > InternetData and click Connect with InternetData. A tab opens on
 define('INTERNETDATA_API_KEY', 'your-api-key');
 ```
 
-You can try it without an account: it runs country rules, geo redirects and the checkout's billing country check, and checks for Tor and privacy relays. A free account runs the same checks on your organization's quota rather than this server's, and a paid plan checks every signal, VPNs, hosting and public, residential, mobile and datacenter proxies included, with how often each proxy was seen. The plans are at [internetdata.io/pricing](https://internetdata.io/pricing).
+You can try it without an account: it runs country rules, geo redirects and the checkout's billing country check, and checks for Tor and privacy relays. A free account runs the same checks on your organization's quota rather than this server's, and a paid plan adds more signals, at the volume you need: VPNs and hosting, then public, residential, mobile and datacenter proxies, then how often each proxy was seen. The plans are at [internetdata.io/pricing](https://internetdata.io/pricing).
 
 Nothing is checked until you turn an area on.
 
