@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.1 - 2026-12-16
+
+### Fixes
+
+- Tell a visitor refused by a failed check that it failed, not that they're on a VPN ([`87e518c`](https://github.com/internetdata/wordpress-plugin/commit/87e518c1b361edf488e59e2861e7819be1c1e1e9))
+- Judge a privacy relay as a relay, even where proxies were seen on it ([`4b5db02`](https://github.com/internetdata/wordpress-plugin/commit/4b5db02c8642d6b3229b013e06611da74bbfc3b7))
+
 ## 1.5.0 - 2026-12-15
 
 ### Features
