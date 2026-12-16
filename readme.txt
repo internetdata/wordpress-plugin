@@ -4,7 +4,7 @@ Tags: block countries, geo redirect, geolocation, vpn, woocommerce
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.5.1
+Stable tag: 1.5.2
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -115,6 +115,9 @@ It sends visitors' IP addresses to InternetData for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.5.2 =
+* Signals are badged against your plan: a paid plan answers VPNs and hosting first, then the proxies, mail servers and forged crawlers, then each proxy's sightings. A signal your plan doesn't answer reads "Not on your plan", and the settings warn when a sightings count above 1 can't be counted on it.
 
 = 1.5.1 =
 * A visitor refused because a check couldn't be made, on a site set to refuse them then, now reads that the check failed and to try again in a minute, rather than that their connection is a VPN.

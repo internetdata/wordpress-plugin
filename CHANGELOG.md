@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.2 - 2026-12-16
+
+### Fixes
+
+- Read the API's three paid tiers, each answering more signals ([`9995df5`](https://github.com/internetdata/wordpress-plugin/commit/9995df5c791d744d9592af2f72a598fe2155b109))
+
 ## 1.5.1 - 2026-12-16
 
 ### Fixes
