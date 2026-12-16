@@ -115,6 +115,9 @@ final class Settings
         if ($verdict !== null && $verdict->signals === ['country']) {
             return __('This site is not available in your country.', 'internetdata');
         }
+        if ($verdict !== null && $verdict->signals === ['unavailable']) {
+            return __('We couldn\'t check your connection just now. Try again in a minute.', 'internetdata');
+        }
         if ($verdict !== null && $verdict->signals === ['spoofed']) {
             return __('This site does not accept requests from a client posing as a crawler.', 'internetdata');
         }

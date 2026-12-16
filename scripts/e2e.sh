@@ -493,7 +493,10 @@ settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"fail_closed\":
 check_not "a spent quota lets visitors through" "$(visit "$TOR" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
 check "  ... and tells the site owner" "$(wp option get internetdata_diagnostics --format=json)" '"kind":"quota_exceeded"'
 settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"fail_closed\":true}"
-check "failing closed refuses them" "$(visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
+out="$(visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y')"
+check "failing closed refuses them" "$out" "check your connection just now"
+check_not "  ... without calling their connection a VPN" "$out" "$MESSAGE"
+check "  ... and logs it as a failed check" "$(wp db query "SELECT signals FROM wp_internetdata_activity WHERE area = 'login' ORDER BY last_seen DESC, id DESC LIMIT 1" --skip-column-names)" "^unavailable$"
 wp option update internetdata_api_key max-key > /dev/null
 
 echo "==> the answer cache"
