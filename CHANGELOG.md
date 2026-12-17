@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.3 - 2026-12-17
+
+### Fixes
+
+- Take Guzzle 8.8.1, which fixes a proxy security advisory ([`9af860f`](https://github.com/internetdata/wordpress-plugin/commit/9af860f6d66d5d194d35a7c026232d8d4b18a9fb))
+
 ## 1.5.2 - 2026-12-16
 
 ### Fixes
