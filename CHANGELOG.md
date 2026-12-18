@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.4 - 2026-12-18
+
+### Fixes
+
+- Mark it tested with WooCommerce 11.4 ([`9c4af82`](https://github.com/internetdata/wordpress-plugin/commit/9c4af824a4687a3c4acf2e4d713a6cf2d724a487))
+
 ## 1.5.3 - 2026-12-17
 
 ### Fixes
