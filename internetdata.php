@@ -12,7 +12,7 @@
  * License URI: https://opensource.org/licenses/MIT
  * Text Domain: internetdata
  * WC requires at least: 9.0
- * WC tested up to: 11.3
+ * WC tested up to: 11.4
  */
 
 declare(strict_types=1);
