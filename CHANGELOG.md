@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.5 - 2026-12-19
+
+### Fixes
+
+- Take SDK 3.6.1: forged crawlers checked among 13 more names ([`778e52b`](https://github.com/internetdata/wordpress-plugin/commit/778e52b6701eb28548aa5ff576606c629ff379c5))
+
 ## 1.5.4 - 2026-12-18
 
 ### Fixes
