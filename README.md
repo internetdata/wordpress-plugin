@@ -1,9 +1,9 @@
-# [<img src="https://s3.internetdata.io/internetdata-public/brand/mark.svg" alt="InternetData" height="28"/>](https://internetdata.io/) InternetData WordPress Plugin
+# [<img src="https://s3.internetdata.io/internetdata-public/brand/mark.svg" alt="InternetData" height="28"/>](https://internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin) InternetData WordPress Plugin
 
 [![release](https://img.shields.io/github/v/release/internetdata/wordpress-plugin)](CHANGELOG.md)
 [![license](https://img.shields.io/github/license/internetdata/wordpress-plugin)](LICENSE)
 
-The official [InternetData](https://internetdata.io) plugin for [WordPress](https://wordpress.org).
+The official [InternetData](https://internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin) plugin for [WordPress](https://wordpress.org).
 
 It blocks or allows countries, sends visitors on by country, and catches VPNs, proxies, Tor and hosting. It logs, holds or blocks where you choose: sign-in, sign-ups, password resets, comments, contact forms, WooCommerce checkout and pages.
 
@@ -11,13 +11,13 @@ It blocks or allows countries, sends visitors on by country, and catches VPNs, p
 
 Download `internetdata-<version>.zip` from the [latest release](https://github.com/internetdata/wordpress-plugin/releases/latest) and upload it under Plugins > Add New > Upload Plugin, then activate it. It needs WordPress 6.4 or newer and PHP 8.2 or newer.
 
-Open Settings > InternetData and click Connect with InternetData. A tab opens on internetdata.io where you sign in, or sign up for free, and pick one of your API keys; the plugin is handed that key, with nothing to copy. If you'd rather paste a key, the same box takes one from the [console](https://app.internetdata.io), and a site that keeps secrets out of its database can set it in `wp-config.php` instead:
+Open Settings > InternetData and click Connect with InternetData. A tab opens on internetdata.io where you sign in, or sign up for free, and pick one of your API keys; the plugin is handed that key, with nothing to copy. If you'd rather paste a key, the same box takes one from the [console](https://app.internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin), and a site that keeps secrets out of its database can set it in `wp-config.php` instead:
 
 ```php
 define('INTERNETDATA_API_KEY', 'your-api-key');
 ```
 
-You can try it without an account: it runs country rules, geo redirects and the checkout's billing country check, and checks for Tor and privacy relays. A free account runs the same checks on your organization's quota rather than this server's, and a paid plan adds more signals, at the volume you need: VPNs and hosting, then public, residential, mobile and datacenter proxies, then how often each proxy was seen. The plans are at [internetdata.io/pricing](https://internetdata.io/pricing).
+You can try it without an account: it runs country rules, geo redirects and the checkout's billing country check, and checks for Tor and privacy relays. A free account runs the same checks on your organization's quota rather than this server's, and a paid plan adds more signals, at the volume you need: VPNs and hosting, then public, residential, mobile and datacenter proxies, then how often each proxy was seen. The plans are at [internetdata.io/pricing](https://internetdata.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin).
 
 Nothing is checked until you turn an area on.
 
@@ -77,7 +77,7 @@ Each address is looked up at most once every six hours, in the object cache if t
 
 ## For developers
 
-`internetdata_visitor()` returns the API's answer for the current visitor as an array, keyed as the [API reference](https://docs.internetdata.io/api) names it, or `null` when there is none:
+`internetdata_visitor()` returns the API's answer for the current visitor as an array, keyed as the [API reference](https://docs.internetdata.io/api?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin) names it, or `null` when there is none:
 
 ```php
 $visitor = internetdata_visitor();
@@ -90,7 +90,7 @@ It is looked up once a request and counts against the site's quota like any chec
 
 | Hook | Does |
 |---|---|
-| `internetdata_condition` (filter) | The rule an area blocks on, in the [PHP SDK](https://docs.internetdata.io/integrations/php)'s condition format, with the area and its signals. Return your own to reach the evidence, such as `[['isVpn' => true, 'vpn' => ['provider' => ['nordvpn', 'expressvpn']]]]`. With Allow only these countries, the countries term names the visitor's own country when it isn't on the list |
+| `internetdata_condition` (filter) | The rule an area blocks on, in the [PHP SDK](https://docs.internetdata.io/integrations/php?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin)'s condition format, with the area and its signals. Return your own to reach the evidence, such as `[['isVpn' => true, 'vpn' => ['provider' => ['nordvpn', 'expressvpn']]]]`. With Allow only these countries, the countries term names the visitor's own country when it isn't on the list |
 | `internetdata_verdict` (filter) | A caught visitor, or one a geo redirect would send, before the area acts. Return `null` to let them through, or keep them where they are |
 | `internetdata_flagged` (action) | Every visitor an area caught or sent on, as an array: the area, what it did, the signals, the address, the answer, and a geo redirect's `target` or an order's `billing_country` |
 | `internetdata_client_ip` (filter) | The visitor's address, for an edge that names it some other way |
@@ -98,7 +98,7 @@ It is looked up once a request and counts against the site's quota like any chec
 
 ## What it sends
 
-The plugin calls the InternetData API at `https://api.internetdata.io`. For each area you turn on, it sends the visitor's IP address, and your API key if you added one, when a visitor uses that area, at most once per address every six hours. While an area blocks forged crawlers, it sends the visitor's user agent too when it names a crawler, for at most four such user agents per address every six hours. The settings page also sends your own address the same way when you click Check my address, and reads your plan and usage. With WooCommerce geolocation ticked, WooCommerce sends a new visitor's address the same way whenever it picks InternetData from its list. Connect with InternetData asks `https://internetdata.io` for a sign-in code and opens `https://app.internetdata.io` in your browser. Nothing else leaves your site. Our terms are at https://internetdata.io/terms and our privacy policy at https://internetdata.io/privacy, and the plugin adds a suggested paragraph to your own privacy policy under Settings > Privacy.
+The plugin calls the InternetData API at `https://api.internetdata.io`. For each area you turn on, it sends the visitor's IP address, and your API key if you added one, when a visitor uses that area, at most once per address every six hours. While an area blocks forged crawlers, it sends the visitor's user agent too when it names a crawler, for at most four such user agents per address every six hours. The settings page also sends your own address the same way when you click Check my address, and reads your plan and usage. With WooCommerce geolocation ticked, WooCommerce sends a new visitor's address the same way whenever it picks InternetData from its list. Connect with InternetData asks `https://internetdata.io` for a sign-in code and opens `https://app.internetdata.io` in your browser. Nothing else leaves your site. Our terms are at [internetdata.io/terms](https://internetdata.io/terms?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin) and our privacy policy at [internetdata.io/privacy](https://internetdata.io/privacy?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin), and the plugin adds a suggested paragraph to your own privacy policy under Settings > Privacy.
 
 ## Building from source
 
@@ -118,7 +118,7 @@ There are official InternetData client libraries available for many languages in
 
 Geolocation, anonymity, ownership, network, service and domain data for any IP address, AS or domain, by API or as databases you download.
 
-[<picture><source media="(prefers-color-scheme: dark)" srcset="https://s3.internetdata.io/internetdata-public/brand/logo-dark.svg"><img src="https://s3.internetdata.io/internetdata-public/brand/logo.svg" alt="InternetData" height="40"/></picture>](https://internetdata.io/)
+[<picture><source media="(prefers-color-scheme: dark)" srcset="https://s3.internetdata.io/internetdata-public/brand/logo-dark.svg"><img src="https://s3.internetdata.io/internetdata-public/brand/logo.svg" alt="InternetData" height="40"/></picture>](https://internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin)
 
 ## License
 
