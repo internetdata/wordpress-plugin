@@ -52,7 +52,7 @@ Countries, VPNs, Tor, public proxies, residential proxies, mobile proxies, datac
 * Free account: the same checks, on your organization's quota rather than this server's.
 * Paid plan: more signals, at the volume you need: VPNs and hosting, then public, residential, mobile and datacenter proxies, then how often each proxy was seen.
 
-Connecting takes one click: sign in on internetdata.io in the tab that opens and pick a key. The plans are at https://internetdata.io/pricing.
+Connecting takes one click: sign in on internetdata.io in the tab that opens and pick a key. The plans are at [internetdata.io/pricing](https://internetdata.io/pricing?utm_source=wordpress-org&utm_medium=referral&utm_campaign=listing).
 
 = 🚀 Built to stay out of the way =
 
@@ -70,7 +70,7 @@ Connecting takes one click: sign in on internetdata.io in the tab that opens and
 == Installation ==
 
 1. Install InternetData from Plugins > Add New, and activate it.
-2. Open Settings > InternetData and click Connect with InternetData, or paste an API key from https://app.internetdata.io. You can skip this: country rules, geo redirects and the billing country check need no account.
+2. Open Settings > InternetData and click Connect with InternetData, or paste an API key from [app.internetdata.io](https://app.internetdata.io/?utm_source=wordpress-org&utm_medium=referral&utm_campaign=listing). You can skip this: country rules, geo redirects and the billing country check need no account.
 3. Tick what to block, list your countries, set each area you want checked to Log only, and watch the Activity tab for a few days.
 4. Switch the areas you're happy with to Block, Hold or Spam.
 
@@ -238,11 +238,11 @@ It sends visitors' IP addresses to InternetData for the areas you turn on, and a
 
 == External services ==
 
-This plugin uses the InternetData API, run by InternetData (https://internetdata.io), to tell where an IP address is and what kind of network it belongs to.
+This plugin uses the InternetData API, run by InternetData ([internetdata.io](https://internetdata.io/?utm_source=wordpress-org&utm_medium=referral&utm_campaign=listing)), to tell where an IP address is and what kind of network it belongs to.
 
 * When a visitor uses an area you turned on (signs in, creates an account, asks for a password reset, comments, sends a contact form, places an order or opens a protected page), the plugin sends the visitor's IP address, with your API key if you added one, to https://api.internetdata.io. The answer is kept on your site for six hours, so the same address is not sent again within that time. While an area blocks forged crawlers, a user agent naming a crawler is sent with the address, for at most four such user agents per address in six hours, and the answer is kept for that address and user agent.
 * When you tick "Add InternetData to the services WooCommerce asks for a visitor's country", WooCommerce itself sends a new visitor's IP address, with your API key if you added one, to https://api.internetdata.io whenever it picks InternetData from its list of geolocation services. WooCommerce keeps the country it gets for a day.
 * When you click Check my address on the plugin's settings page, it sends your own IP address the same way. Opening that page reads your plan and usage with your API key.
-* When you click Connect with InternetData, the plugin asks https://internetdata.io for a sign-in code and opens https://app.internetdata.io in your browser, where you sign in and pick an API key, which is then sent back to your site.
+* When you click Connect with InternetData, the plugin asks https://internetdata.io for a sign-in code and opens [app.internetdata.io](https://app.internetdata.io/?utm_source=wordpress-org&utm_medium=referral&utm_campaign=listing) in your browser, where you sign in and pick an API key, which is then sent back to your site.
 
-InternetData's terms of service: https://internetdata.io/terms. Its privacy policy: https://internetdata.io/privacy.
+InternetData's terms of service: [internetdata.io/terms](https://internetdata.io/terms?utm_source=wordpress-org&utm_medium=referral&utm_campaign=listing). Its privacy policy: [internetdata.io/privacy](https://internetdata.io/privacy?utm_source=wordpress-org&utm_medium=referral&utm_campaign=listing).
