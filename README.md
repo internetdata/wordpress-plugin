@@ -9,7 +9,7 @@ It blocks or allows countries, sends visitors on by country, and catches VPNs, p
 
 ## Getting Started
 
-Download `internetdata-<version>.zip` from the [latest release](https://github.com/internetdata/wordpress-plugin/releases/latest) and upload it under Plugins > Add New > Upload Plugin, then activate it. It needs WordPress 6.4 or newer and PHP 8.2 or newer.
+Install it from the [WordPress.org plugin directory](https://wordpress.org/plugins/internetdata/): search for InternetData under Plugins > Add New, then click Install Now and Activate. You can also download `internetdata-<version>.zip` from the [latest release](https://github.com/internetdata/wordpress-plugin/releases/latest) and upload it under Plugins > Add New > Upload Plugin. It needs WordPress 6.4 or newer and PHP 8.2 or newer.
 
 Open Settings > InternetData and click Connect with InternetData. A tab opens on internetdata.io where you sign in, or sign up for free, and pick one of your API keys; the plugin is handed that key, with nothing to copy. If you'd rather paste a key, the same box takes one from the [console](https://app.internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin), and a site that keeps secrets out of its database can set it in `wp-config.php` instead:
 
