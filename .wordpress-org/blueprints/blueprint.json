@@ -1,0 +1,43 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "meta": {
+    "title": "InternetData",
+    "description": "The plugin installed from the directory, with sign-in, comments and a page redirect by country set to log",
+    "author": "umanshahzad",
+    "categories": ["Security"]
+  },
+  "landingPage": "/wp-admin/options-general.php?page=internetdata",
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "features": {
+    "networking": true
+  },
+  "login": true,
+  "steps": [
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "internetdata"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "internetdata_settings": {
+          "areas": {
+            "login": { "action": "log" },
+            "comment": { "action": "log" },
+            "pages": { "action": "log" }
+          },
+          "pages_geo": "DE, AT https://example.de/"
+        }
+      }
+    }
+  ]
+}
