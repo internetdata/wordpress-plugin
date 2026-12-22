@@ -85,7 +85,7 @@ final class Signals
     {
         return match ($signal) {
             'vpn' => __('Commercial and self-hosted VPN servers.', 'internetdata'),
-            'tor' => __('Tor exit and relay nodes.', 'internetdata'),
+            'tor' => __('Any Tor node.', 'internetdata'),
             'pubproxy' => __('Open proxies anyone can connect through.', 'internetdata'),
             'resproxy' => __('Home connections rented out as proxies.', 'internetdata'),
             'mobproxy' => __('Phone connections rented out as proxies. Carriers share these addresses with ordinary customers.', 'internetdata'),
