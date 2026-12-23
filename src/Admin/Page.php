@@ -189,6 +189,12 @@ final class Page
                     : __('InternetData: your organization\'s quota is used up, so visitors are let through unchecked until it resets, or until the cap is raised in Billing on a paid plan.', 'internetdata')),
             );
         }
+        // The settings page says this beside the administrator's address.
+        $server = Request::server();
+        $ip = $where && !$here ? ClientAddress::fromSettings($this->plugin->settings)->resolve($server) : null;
+        if ($ip !== null && $this->refusedCloudflare($ip, $server)) {
+            printf('<div class="notice notice-warning"><p>InternetData: %s</p></div>', esc_html($this->cloudflareWarning($ip)));
+        }
         if ($screen !== null && $screen->id === 'plugins' && get_option(self::SET_UP) !== '1') {
             printf(
                 '<div class="notice notice-info"><p>%s <a href="%s">%s</a></p></div>',
@@ -398,11 +404,7 @@ final class Page
                 implode(', ', array_keys($forwarded)),
             )));
         } elseif ($this->refusedCloudflare($ip, $server)) {
-            printf('<p class="inetd-warn">%s</p>', esc_html(sprintf(
-                /* translators: %s: an IP address. */
-                __('Your request carried CF-Connecting-IP, which the plugin does not believe, since it came through %s and that is not one of Cloudflare\'s addresses. If this site is behind Cloudflare, set Visitor address under Advanced to Behind Cloudflare.', 'internetdata'),
-                $ip,
-            )));
+            printf('<p class="inetd-warn">%s</p>', esc_html($this->cloudflareWarning($ip)));
         }
         echo '</div>';
     }
@@ -417,6 +419,15 @@ final class Page
     {
         $named = \InternetData\WordPress\Address::normalize($server['HTTP_CF_CONNECTING_IP'] ?? '');
         return $this->plugin->settings->get('proxy') === ClientAddress::AUTO && $named !== null && $named !== $ip;
+    }
+
+    private function cloudflareWarning(string $ip): string
+    {
+        return sprintf(
+            /* translators: %s: an IP address. */
+            __('Your request carried CF-Connecting-IP, which the plugin does not believe, since it came through %s and that is not one of Cloudflare\'s addresses. If this site is behind Cloudflare and its server takes traffic from Cloudflare alone, set Visitor address under Advanced to Behind Cloudflare. Until then every visitor may look like that address.', 'internetdata'),
+            $ip,
+        );
     }
 
     /** Whether the administrator clicked to check their address, which only then goes to InternetData. */

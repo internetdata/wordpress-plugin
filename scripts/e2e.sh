@@ -376,6 +376,11 @@ check "a CF-Connecting-IP the site's own proxy passed on is not believed" "$out"
 check "  ... and the settings say so to an administrator whose own request carries one" \
     "$(visit "$CLEAN" -b /tmp/inetd-admin -H "CF-Connecting-IP: ${TOR}" 'http://wp/wp-admin/options-general.php?page=internetdata')" \
     "which the plugin does not believe, since it came through ${CLEAN}"
+check "  ... on the dashboard too, which an administrator sees without looking for it" \
+    "$(visit "$CLEAN" -b /tmp/inetd-admin -H "CF-Connecting-IP: ${TOR}" 'http://wp/wp-admin/index.php')" \
+    "InternetData: Your request carried CF-Connecting-IP"
+check_not "  ... and not where the request has none" "$(visit "$CLEAN" -b /tmp/inetd-admin 'http://wp/wp-admin/index.php')" \
+    "Your request carried CF-Connecting-IP"
 settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"proxy\":\"direct\"}"
 check_not "Direct ignores X-Forwarded-For" "$(visit "$TOR" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
 settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"proxy\":\"cloudflare\"}"

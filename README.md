@@ -67,7 +67,9 @@ The plugin starts from whoever connected to your server and works back to the vi
 - **Cloudflare** names the visitor in `CF-Connecting-IP`. The plugin believes that header only when the caller it worked back to is one of Cloudflare's own addresses, since anyone else can write it too.
 - **Anything else with a public address of its own** has to be named under Advanced > Visitor address, with the header it writes. Until it is, every visitor looks like that proxy.
 
-One setup needs your help: Cloudflare in front of a load balancer that adds its own public address, as Google Cloud's does. Choose **Behind Cloudflare** there, provided your server takes traffic from Cloudflare alone.
+A proxy of yours that sets `X-Real-IP` alone needs that header named under Advanced too.
+
+One setup needs your help: Cloudflare in front of a load balancer that adds its own public address, as Google Cloud's does. If a proxy of yours sits behind that load balancer, choose **Behind Cloudflare**, provided your server takes traffic from Cloudflare alone. If the load balancer connects to your server itself, name its addresses, with `CF-Connecting-IP` as the header. The dashboard tells you when your own request looks like this.
 
 The settings page shows the address the plugin sees for you, and says so when your own request carried a forwarding header it didn't believe.
 
