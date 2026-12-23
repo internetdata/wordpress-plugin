@@ -84,12 +84,14 @@ cp composer.json composer.lock "$out/"
 in_image "$out" composer config autoloader-suffix "${NAMESPACE}WordPress"
 in_image "$out" composer dump-autoload --no-dev --classmap-authoritative --no-interaction --quiet
 
-# Nothing of the scoped tree may still be named as itself.
-unscoped="$(grep -rlP "^namespace (GuzzleHttp|Psr|${NAMESPACE})(;|\\\\(?!WordPress\\\\Vendor))" "${out}/vendor" \
-    --include='*.php' | grep -v '/composer/' || true)"
+# Nothing of the scoped tree may still be named as itself, in a string or a comment either: the SDK holds
+# the types it reads an answer by as strings, and one naming a class that moved fails the lookup.
+moved="GuzzleHttp|Psr|${NAMESPACE}"
+unscoped="$(grep -rnoP "^namespace (${moved});|(?<![\w\\\\])\\\\*(?!${NAMESPACE}\\\\+WordPress\\\\)(${moved})\\\\[A-Z\\\\][\w\\\\]*" \
+    "${out}/vendor" --include='*.php' | grep -v '/composer/' || true)"
 if [ -n "$unscoped" ] ; then
-    echo "these vendored files kept their own namespace:" >&2
-    echo "$unscoped" >&2
+    echo "these vendored files still name a class by the namespace it moved from:" >&2
+    head -20 <<< "$unscoped" >&2
     exit 1
 fi
 

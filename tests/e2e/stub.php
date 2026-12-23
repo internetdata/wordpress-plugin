@@ -122,14 +122,27 @@ $proxy = fn (int $hits): array => [
     'provider' => 'ippeak', 'provider_name' => 'IPPeak', 'first_seen' => '2026-08-06', 'last_seen' => '2026-11-10',
     'hits' => $hits, 'hits_days_pct' => 2, 'providers_num' => 1,
 ];
+// A web server on a port of the address. A VPN's server and a home router both run one, so the VPN visitor and
+// the clean one carry it, which puts a list in a paid answer.
+$web = fn (int $port, string $title): array => [
+    'port' => $port, 'tls_ok' => $port === 443, 'session_ok' => true, 'status_code' => 200, 'server' => 'nginx',
+    'location' => '', 'title' => $title, 'cert_subject_cn' => '', 'cert_subject_o' => '', 'cert_issuer_dn' => '',
+    'cert_browser_trusted' => false, 'tls_version' => $port === 443 ? 'TLSv1.3' : '', 'first_seen' => '2026-10-23',
+    'last_seen' => '2026-11-10',
+];
 switch ($ip) {
     case '45.83.91.1':
-        $paid['is_vpn'] = $paid['is_hosting'] = true;
+        $paid['is_vpn'] = $paid['is_hosting'] = $free['is_web'] = true;
         $paidDetails['vpn'] = $class('nordvpn');
         $paidDetails['hosting'] = $class('m247');
+        $paidDetails['web'] = [$web(80, ''), $web(443, '')];
         $location = $country('SE', 'Sweden', 'EU', 'Europe', 'Europe/Stockholm');
         $asn = ['asn' => 9009, 'name' => 'M247 Europe SRL', 'domain' => 'm247global.com', 'type' => 'hosting', 'prefix' => '45.83.91.0/24'];
         $company = ['name' => 'M247 Europe SRL', 'domain' => 'm247.com'];
+        break;
+    case '81.2.69.142':
+        $free['is_web'] = true;
+        $paidDetails['web'] = [$web(80, 'Router login')];
         break;
     case '185.220.101.1':
         $free['is_tor'] = true;

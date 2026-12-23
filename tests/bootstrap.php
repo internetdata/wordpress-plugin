@@ -7,7 +7,9 @@ declare(strict_types=1);
 
 define('ABSPATH', __DIR__ . '/');
 
-require dirname(__DIR__) . '/vendor/autoload.php';
+// The dev install holds the SDK under its own namespace too, as no site does: a name the build failed to move
+// would find its class there, and pass here what ends a visitor's request.
+(require dirname(__DIR__) . '/vendor/autoload.php')->setPsr4('InternetData\\', []);
 require dirname(__DIR__) . '/dist/internetdata/vendor/autoload.php';
 
 function __(string $text, string $domain = 'default'): string
