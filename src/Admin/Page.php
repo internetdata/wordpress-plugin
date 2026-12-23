@@ -732,16 +732,17 @@ final class Page
         $this->guard();
         check_admin_referer('internetdata_allow');
         $ip = isset($_GET['ip']) ? \InternetData\WordPress\Address::normalize(sanitize_text_field(wp_unslash($_GET['ip']))) : null;
-        if ($ip !== null) {
-            $stored = get_option(Settings::OPTION, []);
-            $stored = is_array($stored) ? $stored : [];
-            $list = (string) ($stored['allowlist'] ?? '');
-            if (!Allowlist::parse($list)->coversAddress($ip)) {
-                $stored['allowlist'] = rtrim($list) . ($list === '' ? '' : "\n") . $ip . ' # ' . wp_date('Y-m-d');
-                update_option(Settings::OPTION, $stored);
-            }
+        if ($ip === null) {
+            $this->back('', tab: 'activity');
         }
-        $this->back('allowed', (string) $ip, 'activity');
+        $stored = get_option(Settings::OPTION, []);
+        $stored = is_array($stored) ? $stored : [];
+        $list = (string) ($stored['allowlist'] ?? '');
+        if (!Allowlist::parse($list)->coversAddress($ip)) {
+            $stored['allowlist'] = rtrim($list) . ($list === '' ? '' : "\n") . $ip . ' # ' . wp_date('Y-m-d');
+            update_option(Settings::OPTION, $stored);
+        }
+        $this->back('allowed', $ip, 'activity');
     }
 
     public function clear(): void

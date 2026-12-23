@@ -116,10 +116,10 @@ final class Checkout
     private static function note(Verdict $verdict): string
     {
         $what = sprintf(
-            /* translators: 1: what was found, such as "Tor, Hosting and cloud servers"; 2: an IP address. */
+            /* translators: 1: what was found, such as "Tor, Hosting and cloud servers"; 2: an IP address, or "an unknown address". */
             __('InternetData flagged this order for %1$s. Placed from %2$s.', 'internetdata'),
             $verdict->describe(),
-            (string) $verdict->visit->ip,
+            $verdict->visit->ip ?? __('an unknown address', 'internetdata'),
         );
         return $verdict->action === 'hold'
             ? $what . ' ' . __('Held for review: it stays On hold instead of going to Processing.', 'internetdata')

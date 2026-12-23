@@ -117,13 +117,18 @@ final class ActivityTable extends WP_List_Table
         if ((int) $item['asn'] > 0) {
             $network[] = sprintf('AS%d %s', (int) $item['asn'], (string) $item['asn_name']);
         }
-        $out = '<code>' . esc_html((string) $item['ip']) . '</code>';
+        // A check that failed before it had the visitor's address is recorded without one.
+        $ip = (string) $item['ip'];
+        $out = $ip === '' ? esc_html__('Unknown address', 'internetdata') : '<code>' . esc_html($ip) . '</code>';
         if ($network !== []) {
             $out .= '<br><span class="description">' . esc_html(implode(', ', $network)) . '</span>';
         }
+        if ($ip === '') {
+            return $out;
+        }
         // A link, as WordPress's own row actions are: the table already sits inside the filter form.
         $allow = wp_nonce_url(
-            add_query_arg(['action' => 'internetdata_allow', 'ip' => (string) $item['ip']], admin_url('admin-post.php')),
+            add_query_arg(['action' => 'internetdata_allow', 'ip' => $ip], admin_url('admin-post.php')),
             'internetdata_allow',
         );
         return $out . sprintf(
