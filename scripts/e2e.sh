@@ -370,6 +370,12 @@ settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"allowlist\":\"
 check_not "so is a network by its AS number" "$(visit "$TOR" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
 
 echo "==> the visitor's address"
+settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block)}"
+out="$(docker exec "${run}-cli" curl -sS -i -H "X-Forwarded-For: ${TOR}" -H "CF-Connecting-IP: ${CLEAN}" http://wp/wp-login.php -d 'log=x&pwd=y')"
+check "a CF-Connecting-IP the site's own proxy passed on is not believed" "$out" "$MESSAGE"
+check "  ... and the settings say so to an administrator whose own request carries one" \
+    "$(visit "$CLEAN" -b /tmp/inetd-admin -H "CF-Connecting-IP: ${TOR}" 'http://wp/wp-admin/options-general.php?page=internetdata')" \
+    "which the plugin does not believe, since it came through ${CLEAN}"
 settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"proxy\":\"direct\"}"
 check_not "Direct ignores X-Forwarded-For" "$(visit "$TOR" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
 settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"proxy\":\"cloudflare\"}"

@@ -41,7 +41,7 @@ Countries, VPNs, Tor, public proxies, residential proxies, mobile proxies, datac
 
 Countries are listed by their two-letter codes, and either blocked or the only ones allowed, so `DE, AT, CH` with Allow only these countries refuses everyone else. A visitor whose address has no known country is let through. A visitor refused for their country alone is told the site isn't available there, rather than to turn off a VPN.
 
-Forged crawlers, on a paid plan, refuses a client whose user agent claims a crawler, such as Googlebot, from an address that crawler doesn't use. While an area uses it, a lookup carries the visitor's user agent when it names a crawler, never a browser's, for at most four crawler agents per address every six hours, and a crawler an address claims past those is refused if one before it was.
+Forged crawlers, on a paid plan that includes it, refuses a client whose user agent claims a crawler, such as Googlebot, from an address that crawler doesn't use. While an area uses it, a lookup carries the visitor's user agent when it names a crawler, never a browser's, for at most four crawler agents per address every six hours, and a crawler an address claims past those is refused if one before it was.
 
 Residential, mobile and datacenter proxies can also be held to a number of sightings: at 3, an address counts only once it has been seen in a proxy pool three times, which spares a home connection that was rented out once.
 
@@ -61,7 +61,13 @@ A store whose default customer location is Geolocate, with no MaxMind license ke
 
 ## The visitor's address
 
-Behind Cloudflare, the plugin believes `CF-Connecting-IP` from Cloudflare's own addresses. Behind a proxy on your server's private network, such as a load balancer or a local nginx, it reads `X-Forwarded-For` from the right, taking the first address that isn't one of your own hops. Anything else in front of the site, with public addresses of its own, has to be named under Advanced > Visitor address, with the header it writes. Until it is, every visitor looks like that proxy.
+The plugin starts from whoever connected to your server and works back to the visitor:
+
+- **A proxy on your private network**, such as a local nginx or a load balancer, wrote down who called it. The plugin reads `X-Forwarded-For` from the right and stops at the first address that isn't one of your own hops. The proxy has to write that header itself, as Apache does, and as nginx does with `$proxy_add_x_forwarded_for`.
+- **Cloudflare** names the visitor in `CF-Connecting-IP`. The plugin believes that header only when the caller it worked back to is one of Cloudflare's own addresses, since anyone else can write it too.
+- **Anything else with a public address of its own** has to be named under Advanced > Visitor address, with the header it writes. Until it is, every visitor looks like that proxy.
+
+One setup needs your help: Cloudflare in front of a load balancer that adds its own public address, as Google Cloud's does. Choose **Behind Cloudflare** there, provided your server takes traffic from Cloudflare alone.
 
 The settings page shows the address the plugin sees for you, and says so when your own request carried a forwarding header it didn't believe.
 
@@ -69,7 +75,7 @@ The settings page shows the address the plugin sees for you, and says so when yo
 
 A page cache answers without running WordPress, so a page checked only on the server would reach whoever the cache serves. A protected page therefore carries a small script that asks the site, from the visitor's browser, whether this visitor may see it or where a geo redirect sends them; it works with any cache, but not for a visitor who turns scripts off. For pages that must never reach a refused visitor, tick "Keep these pages out of the page cache" and the server checks every visit. A refusal is never cached either way.
 
-Search engines crawl from cloud addresses, so Google's, Bing's, Apple's and DuckDuckGo's published crawler addresses are never refused from your pages or redirected. On a paid plan, the answer also says whose bot an address is and whether its operator vouches for it, so any search engine's crawler it vouches for is never refused or redirected either.
+Search engines crawl from cloud addresses, so Google's, Bing's, Apple's and DuckDuckGo's published crawler addresses are never refused from your pages or redirected. On a paid plan that includes it, the answer also says whose bot an address is and whether its operator vouches for it, so any search engine's crawler it vouches for is never refused or redirected either.
 
 ## Costs and failures
 

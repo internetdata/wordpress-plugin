@@ -65,18 +65,21 @@ final class ClientAddress
             case self::CUSTOM:
                 return $this->named($server, $this->header, $peer, $this->trusted) ?? $peer;
         }
-        // Auto: Cloudflare's edge proves itself by its address, and a proxy on the site's own
-        // network by its private one. Anything else connected directly.
-        $cloudflare = $this->named($server, 'CF-Connecting-IP', $peer, self::cloudflare());
-        if ($cloudflare !== null) {
-            return $cloudflare;
+        // Auto: a proxy on the site's own network proves itself by its private address, and Cloudflare's edge by
+        // its published one. The site's own proxies come first, since they pass on a CF-Connecting-IP the visitor
+        // wrote: only where they were called by Cloudflare's edge is it the edge's.
+        $caller = $peer;
+        if (Bogon::isBogon($peer)) {
+            $caller = $this->named($server, 'X-Forwarded-For', $peer, [])
+                ?? $this->named($server, 'X-Real-IP', $peer, [])
+                ?? $peer;
         }
-        if (!Bogon::isBogon($peer)) {
-            return $peer;
+        $visitor = Address::normalize($server[self::HEADERS['CF-Connecting-IP']] ?? '');
+        if ($visitor === null) {
+            return $caller;
         }
-        return $this->named($server, 'X-Forwarded-For', $peer, [])
-            ?? $this->named($server, 'X-Real-IP', $peer, [])
-            ?? $peer;
+        // Where no hop shows a public address no one could be checked, so believing the header there opens nothing.
+        return Bogon::isBogon($caller) || Address::inBlocks($caller, self::cloudflare()) ? $visitor : $caller;
     }
 
     /**

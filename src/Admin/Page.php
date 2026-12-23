@@ -397,8 +397,26 @@ final class Page
                 $peer,
                 implode(', ', array_keys($forwarded)),
             )));
+        } elseif ($this->refusedCloudflare($ip, $server)) {
+            printf('<p class="inetd-warn">%s</p>', esc_html(sprintf(
+                /* translators: %s: an IP address. */
+                __('Your request carried CF-Connecting-IP, which the plugin does not believe, since it came through %s and that is not one of Cloudflare\'s addresses. If this site is behind Cloudflare, set Visitor address under Advanced to Behind Cloudflare.', 'internetdata'),
+                $ip,
+            )));
         }
         echo '</div>';
+    }
+
+    /**
+     * Whether working the address out passed over a Cloudflare header: a load balancer between Cloudflare and the site that
+     * adds its own public address looks like the visitor.
+     *
+     * @param array<string, string> $server
+     */
+    private function refusedCloudflare(string $ip, array $server): bool
+    {
+        $named = \InternetData\WordPress\Address::normalize($server['HTTP_CF_CONNECTING_IP'] ?? '');
+        return $this->plugin->settings->get('proxy') === ClientAddress::AUTO && $named !== null && $named !== $ip;
     }
 
     /** Whether the administrator clicked to check their address, which only then goes to InternetData. */
@@ -654,7 +672,7 @@ final class Page
             printf('<option value="%s"%s>%s</option>', esc_attr($mode), selected($settings->get('proxy'), $mode, false), esc_html($label));
         }
         echo '</select>';
-        echo '<p class="description">' . esc_html__('Working it out believes Cloudflare from Cloudflare\'s own addresses, and a proxy on your server\'s private network. Anything else in front of the site has to be named here, or every visitor looks like it.', 'internetdata') . '</p>';
+        echo '<p class="description">' . esc_html__('Working it out believes Cloudflare from Cloudflare\'s own addresses, and a proxy on your server\'s private network. Anything else in front of the site has to be named here, or every visitor looks like it. Behind Cloudflare is for a server that takes traffic from Cloudflare alone.', 'internetdata') . '</p>';
         echo '<div class="inetd-custom-proxy">';
         printf('<p><label for="inetd-header">%s</label> <select id="inetd-header" name="%s[proxy_header]">', esc_html__('It names the visitor in', 'internetdata'), esc_attr($name));
         foreach (array_keys(ClientAddress::HEADERS) as $header) {
