@@ -4,7 +4,7 @@
 # every area through HTTP the way a visitor would: sign-in, sign-up, password resets, comments, pages
 # and their browser check, contact forms and a WooCommerce checkout, country rules both ways, geo
 # redirects, an order's billing country, the allowlist, each way of reading the visitor's address,
-# each plan, failing open and closed, a fault inside a lookup, and the answer cache. Then the plugin
+# each plan, failing open and closed, a fault inside the plugin, and the answer cache. Then the plugin
 # directory's own Plugin Check over it, and an uninstall.
 #
 #   ./scripts/e2e.sh [--php 8.2] [--wp 7.2.0] [--woocommerce <version>] [--cf7 <version>]
@@ -130,6 +130,17 @@ function check_not() {
 function lookups() {
     docker exec "${run}-stub" sh -c "grep -c ' /$1 ' /tmp/stub.log || true"
 }
+
+# Runs a line of PHP in every request from here on, as another plugin's would: inject <name> <line>. Each has a
+# file of its own, since OPcache runs an overwritten one as it was for 2 seconds.
+function inject() {
+    docker exec "${run}-cli" sh -c 'printf "%s\n" "<?php" "$2" > "/var/www/html/wp-content/mu-plugins/e2e-$1.php"' sh "$1" "$2"
+}
+function eject() {
+    docker exec "${run}-cli" rm "/var/www/html/wp-content/mu-plugins/e2e-$1.php"
+}
+# Throws from whatever hook it is given to.
+fault="static fn () => throw new Error('broken on purpose')"
 
 # The settings for one area on, every other off.
 function areas() {
@@ -372,6 +383,50 @@ settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block)}"
 out="$(docker exec "${run}-cli" curl -sS -i -H "X-Forwarded-For: ${TOR}, ${CLEAN}" http://wp/wp-login.php -d 'log=x&pwd=y')"
 check_not "X-Forwarded-For is read from the right" "$out" "$MESSAGE"
 
+# Before WooCommerce, whose activation sends the next admin page to its own setup.
+echo "==> a fault inside the plugin"
+inject lookup "add_filter('internetdata_cache_ttl', ${fault});"
+settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"fail_closed\":false}"
+out="$(visit 81.2.69.170 http://wp/wp-login.php -d 'log=admin&pwd=secret-word&wp-submit=Log+In')"
+check "one in the lookup lets the visitor through to WordPress's own answer" "$out" "incorrect"
+settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"fail_closed\":true}"
+out="$(visit 81.2.69.171 http://wp/wp-login.php -d 'log=admin&pwd=secret-word&wp-submit=Log+In')"
+check "  ... or refuses them where failed checks do" "$out" "check your connection just now"
+check "  ... and the settings keep why" "$(wp option get internetdata_diagnostics --format=json)" '"kind":"server_error","message":"broken on purpose"'
+log="$(docker logs "${run}-wp" 2>&1)"
+check "  ... as PHP's error log does, once a minute" "$(grep -c '\[internetdata\] error: a check failed inside the plugin: Error: broken on purpose' <<< "$log")" '^1$'
+check_not "  ... with no trace, which would hold the visitor's password" "$log" "secret-word"
+eject lookup
+# The address is read before the lookup, and by the pages area on its own. Here the reason can't be kept either.
+wp option delete internetdata_diagnostics > /dev/null
+wp db query "DELETE FROM wp_internetdata_activity" > /dev/null
+inject address "add_filter('internetdata_client_ip', ${fault}); add_filter('pre_update_option_internetdata_diagnostics', ${fault});"
+settings "{\"signals\":[\"tor\"],\"areas\":$(areas pages block),\"pages_scope\":\"site\",\"fail_closed\":false}"
+check "one in reading the address lets the visitor see a page" "$(visit "$CLEAN" http://wp/)" "^HTTP/1.1 200"
+settings "{\"signals\":[\"tor\"],\"areas\":$(areas pages block),\"pages_scope\":\"site\",\"fail_closed\":true}"
+check "  ... or refuses them where failed checks do" "$(visit "$CLEAN" http://wp/)" "check your connection just now"
+eject address
+out="$(visit "$CLEAN" -b /tmp/inetd-admin 'http://wp/wp-admin/options-general.php?page=internetdata&tab=activity')"
+check "  ... recorded with no address" "$out" "Unknown address"
+check_not "  ... and none to allow" "$out" "action=internetdata_allow"
+# What the plugin keeps after an answer is no part of it: a stale note to clear, with nowhere to write.
+wp option update internetdata_diagnostics "{\"lookup\":{\"kind\":\"network\",\"message\":\"gone\",\"at\":$(($(date +%s) - 600))}}" --format=json > /dev/null
+wp transient delete internetdata_fault_logged > /dev/null
+inject notes "add_filter('pre_update_option_internetdata_diagnostics', ${fault});"
+settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"fail_closed\":true}"
+out="$(visit "$CLEAN" http://wp/wp-login.php -d 'log=admin&pwd=wrong&wp-submit=Log+In')"
+check "one after the answer lets a clean visitor through even where failed checks refuse" "$out" "incorrect"
+settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"fail_closed\":false}"
+check "  ... and lets no Tor visitor through where they don't" "$(visit "$TOR" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
+check "  ... and PHP's error log says what broke" "$(docker logs "${run}-wp" 2>&1)" "\[internetdata\] error: a check could not keep what it found: Error: broken on purpose"
+eject notes
+wp option delete internetdata_diagnostics > /dev/null
+out="$(visit "$CLEAN" -b /tmp/inetd-admin 'http://wp/wp-admin/options-general.php?page=internetdata&tab=activity')"
+url="$(grep -o 'href="[^"]*action=internetdata_allow[^"]*"' <<< "$out" | head -1 | sed 's/^href="//; s/"$//; s/&#038;/\&/g')"
+check "a row's Allow link puts its address on the allowlist" "$(visit "$CLEAN" -b /tmp/inetd-admin "$url")" "^Location: .*=allowed"
+check_not "  ... and one naming no address claims nothing" \
+    "$(visit "$CLEAN" -b /tmp/inetd-admin "$(sed 's/ip=[^&]*/ip=nonsense/' <<< "$url")")" "^Location: .*=allowed"
+
 echo "==> contact forms"
 # Contact Form 7 needs PHP 8.3 from 6.2, so a leg below it tests 6.1's last release.
 if [ ${#cf7[@]} -eq 0 ] && [ "$(printf '%s\n' 8.3 "$php" | sort -V | head -1)" != 8.3 ] ; then
@@ -450,6 +505,12 @@ check "  ... and it waits On hold" "$(wp wc shop_order get "${order:-0}" --field
 check "  ... with a note saying why" "$(wp wc order_note list "${order:-0}" --field=note --user=admin 2>&1)" "InternetData flagged this order for Tor\. Placed from ${TOR}"
 out="$(checkout "$CLEAN")"
 check "a clean buyer's order goes to Processing" "$(wp wc shop_order get "$(order_id "$out")" --field=status --user=admin 2>&1)" "^processing$"
+inject address "add_filter('internetdata_client_ip', ${fault});"
+settings "{\"signals\":[\"tor\"],\"areas\":$(areas checkout hold),\"fail_closed\":true}"
+out="$(checkout "$CLEAN")"
+check "an order whose buyer's address can't be read is held as a failed check" \
+    "$(wp wc order_note list "$(order_id "$out")" --field=note --user=admin 2>&1)" "Placed from an unknown address\\. Held for review"
+eject address
 settings "{\"signals\":[],\"areas\":{\"checkout\":{\"action\":\"hold\",\"signals\":[]}},\"checkout_billing\":true}"
 out="$(checkout "$CLEAN" US)"
 order="$(order_id "$out")"
@@ -501,32 +562,6 @@ check "failing closed refuses them" "$out" "check your connection just now"
 check_not "  ... without calling their connection a VPN" "$out" "$MESSAGE"
 check "  ... and logs it as a failed check" "$(wp db query "SELECT signals FROM wp_internetdata_activity WHERE area = 'login' ORDER BY last_seen DESC, id DESC LIMIT 1" --skip-column-names)" "^unavailable$"
 wp option update internetdata_api_key max-key > /dev/null
-
-echo "==> a lookup that throws"
-# Any fault inside a lookup, here one in a filter it runs, is a failed check like the others.
-docker exec "${run}-cli" sh -c "printf '%s\\n' '<?php' \
-    \"add_filter('internetdata_cache_ttl', static fn () => throw new Error('broken on purpose'));\" \
-    > /var/www/html/wp-content/mu-plugins/e2e-throw.php"
-settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"fail_closed\":false}"
-out="$(visit 81.2.69.170 http://wp/wp-login.php -d 'log=admin&pwd=secret-word&wp-submit=Log+In')"
-check "lets the visitor through to WordPress's own answer" "$out" "incorrect"
-settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"fail_closed\":true}"
-out="$(visit 81.2.69.171 http://wp/wp-login.php -d 'log=admin&pwd=secret-word&wp-submit=Log+In')"
-check "failing closed refuses them" "$out" "check your connection just now"
-check "  ... and the settings keep why" "$(wp option get internetdata_diagnostics --format=json)" '"kind":"server_error","message":"broken on purpose"'
-log="$(docker logs "${run}-wp" 2>&1)"
-check "  ... as PHP's error log does, once a minute" "$(grep -c '\[internetdata\] error: a check failed inside the plugin: Error: broken on purpose' <<< "$log")" '^1$'
-check_not "  ... with no trace, which would hold the visitor's password" "$log" "secret-word"
-# The same with one fault where the address is read, and another where its reason is kept.
-# A file of its own, since OPcache runs an overwritten one as it was for 2 seconds.
-docker exec "${run}-cli" sh -c "printf '%s\\n' '<?php' \"add_filter('internetdata_client_ip', static fn () => throw new Error('no address'));\" \
-    \"add_filter('pre_update_option_internetdata_diagnostics', static fn () => throw new Error('no storage'));\" \
-    > /var/www/html/wp-content/mu-plugins/e2e-throw-early.php"
-wp option delete internetdata_diagnostics > /dev/null
-out="$(visit 81.2.69.172 http://wp/wp-login.php -d 'log=admin&pwd=secret-word&wp-submit=Log+In')"
-check "  ... wherever the fault is" "$out" "check your connection just now"
-check "  ... naming the first one" "$(docker logs "${run}-wp" 2>&1 | tail -5)" "\[internetdata\] error: a check failed inside the plugin: Error: no address"
-docker exec "${run}-cli" sh -c "rm /var/www/html/wp-content/mu-plugins/e2e-throw*.php"
 
 echo "==> the answer cache"
 settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas login block),\"min_hits\":3}"
