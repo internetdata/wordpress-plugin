@@ -98,7 +98,7 @@ It is looked up once a request and counts against the site's quota like any chec
 
 | Hook | Does |
 |---|---|
-| `internetdata_condition` (filter) | The rule an area blocks on, in the [PHP SDK](https://docs.internetdata.io/integrations/php?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin)'s condition format, with the area and its signals. Return your own to reach the evidence, such as `[['isVpn' => true, 'vpn' => ['provider' => ['nordvpn', 'expressvpn']]]]`. With Allow only these countries, the countries term names the visitor's own country when it isn't on the list |
+| `internetdata_condition` (filter) | The rule an area blocks on, in the [PHP SDK](https://docs.internetdata.io/sdks/php?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin)'s condition format, with the area and its signals. Return your own to reach the evidence, such as `[['isVpn' => true, 'vpn' => ['provider' => ['nordvpn', 'expressvpn']]]]`. With Allow only these countries, the countries term names the visitor's own country when it isn't on the list |
 | `internetdata_verdict` (filter) | A caught visitor, or one a geo redirect would send, before the area acts. Return `null` to let them through, or keep them where they are |
 | `internetdata_flagged` (action) | Every visitor an area caught or sent on, as an array: the area, what it did, the signals, the address, the answer, and a geo redirect's `target` or an order's `billing_country` |
 | `internetdata_client_ip` (filter) | The visitor's address, for an edge that names it some other way |
