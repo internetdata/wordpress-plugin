@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace InternetData\WordPress\Tests;
 
 use InternetData\WordPress\Claims;
+use InternetData\WordPress\Store;
 use InternetData\WordPress\Vendor\InternetData\Middleware\Core;
 use PHPUnit\Framework\TestCase;
 
@@ -30,5 +31,15 @@ final class ClaimsTest extends TestCase
     public function testBoundsAnAddressAsTheCoreDoes(): void
     {
         $this->assertSame(Core::MAX_AGENTS_PER_ADDRESS, Claims::MAX_AGENTS);
+    }
+
+    /** The store calls WordPress, which this suite has not: reaching it for a private address is an error. */
+    public function testKeepsNothingForAPrivateAddress(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $claims = new Claims(new Store(), 3600);
+        foreach (['10.1.2.3', 'fd00::1', '127.0.0.1'] as $ip) {
+            $claims->note($ip, 'Googlebot/2.1', null);
+        }
     }
 }

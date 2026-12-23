@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace InternetData\WordPress;
 
+use InternetData\WordPress\Vendor\InternetData\Bogon;
 use InternetData\WordPress\Vendor\InternetData\Middleware\Core;
 
 defined('ABSPATH') || exit;
@@ -41,9 +42,15 @@ final class Claims
         return [$sent, $seen['spoofed']];
     }
 
-    /** Keeps an agent the address was looked up with, and whether its answer read spoofed. */
+    /**
+     * Keeps an agent the address was looked up with, and whether its answer read spoofed. A private address
+     * is answered here, with no verdict, and a caller can name any number of them, so none is kept.
+     */
     public function note(string $ip, string $agent, ?string $verdict): void
     {
+        if (Bogon::isBogon($ip)) {
+            return;
+        }
         $seen = $this->seen($ip);
         $tag = self::tag($agent);
         $known = in_array($tag, $seen['agents'], true);

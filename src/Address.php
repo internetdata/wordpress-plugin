@@ -14,15 +14,19 @@ defined('ABSPATH') || exit;
  */
 final class Address
 {
-    /** The address in its canonical spelling, an IPv4-mapped IPv6 one as the IPv4 it carries. */
+    /** The address in its canonical spelling, an IPv4-mapped IPv6 one as the IPv4 it carries, with no zone. */
     public static function normalize(string $ip): ?string
     {
         $ip = trim($ip);
         // A port or brackets some proxies add: "[2001:db8::1]:443", "203.0.113.7:8080".
-        if (preg_match('/^\[([0-9a-fA-F:.]+)\](?::\d+)?$/', $ip, $m) === 1) {
+        if (preg_match('/^\[([0-9a-fA-F:.]+(?:%[^\]]+)?)\](?::\d+)?$/', $ip, $m) === 1) {
             $ip = $m[1];
         } elseif (preg_match('/^(\d{1,3}(?:\.\d{1,3}){3}):\d+$/', $ip, $m) === 1) {
             $ip = $m[1];
+        }
+        // The zone a web server names a link-local peer with, "fe80::1%eth0": the interface, no part of the address.
+        if (str_contains($ip, ':')) {
+            $ip = explode('%', $ip, 2)[0];
         }
         if (filter_var($ip, FILTER_VALIDATE_IP) === false) {
             return null;

@@ -18,6 +18,9 @@ final class AddressTest extends TestCase
         yield 'IPv6, compressed' => ['2001:DB8:0:0::1', '2001:db8::1'];
         yield 'IPv6 in brackets with a port' => ['[2001:db8::1]:443', '2001:db8::1'];
         yield 'IPv4-mapped IPv6' => ['::ffff:45.83.91.1', '45.83.91.1'];
+        yield 'IPv6 with a zone' => ['fe80::1%eth0', 'fe80::1'];
+        yield 'IPv6 with a zone, in brackets with a port' => ['[fe80::1%eth0]:443', 'fe80::1'];
+        yield 'IPv4 with a zone, which it cannot have' => ['203.0.113.7%eth0', null];
         yield 'surrounding space' => [' 45.83.91.1 ', '45.83.91.1'];
         yield 'a host name' => ['example.com', null];
         yield 'an octet out of range' => ['256.1.1.1', null];

@@ -43,6 +43,13 @@ final class ClientAddressTest extends TestCase
         $this->assertSame(self::VISITOR, (new ClientAddress(ClientAddress::AUTO))->resolve($server));
     }
 
+    /** A web server names a link-local proxy with its interface, and dropping it would leave no one checked. */
+    public function testAutoReadsAProxyWithAZone(): void
+    {
+        $server = ['REMOTE_ADDR' => 'fe80::1%eth0', 'HTTP_X_FORWARDED_FOR' => self::VISITOR];
+        $this->assertSame(self::VISITOR, (new ClientAddress(ClientAddress::AUTO))->resolve($server));
+    }
+
     /** What a visitor writes into the header themselves sits left of what the proxy appended. */
     public function testAForgedLeftEntryIsNeverReached(): void
     {
