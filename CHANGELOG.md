@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.7 - 2026-12-23
+
+### Fixes
+
+- Take SDK 3.6.3: forged crawlers checked among 15 more names ([`5693e7f`](https://github.com/internetdata/wordpress-plugin/commit/5693e7fa4aa738894bc03ef981e6778a630043c7))
+- Read a proxy's zoned IPv6 address, and keep no record of private ones ([`9c1316b`](https://github.com/internetdata/wordpress-plugin/commit/9c1316b97b4395be2a30988c40b9d22be48391db))
+
 ## 1.5.6 - 2026-12-21
 
 ### Fixes
