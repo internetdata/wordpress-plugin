@@ -4,8 +4,8 @@
 # every area through HTTP the way a visitor would: sign-in, sign-up, password resets, comments, pages
 # and their browser check, contact forms and a WooCommerce checkout, country rules both ways, geo
 # redirects, an order's billing country, the allowlist, each way of reading the visitor's address,
-# each plan, failing open and closed, and the answer cache. Then the plugin directory's own Plugin
-# Check over it, and an uninstall.
+# each plan, failing open and closed, a fault inside a lookup, and the answer cache. Then the plugin
+# directory's own Plugin Check over it, and an uninstall.
 #
 #   ./scripts/e2e.sh [--php 8.2] [--wp 7.2.0] [--woocommerce <version>] [--cf7 <version>]
 #                    [--fluentform <version>] [--keep]
@@ -468,6 +468,9 @@ check_not "a free-plan key cannot block VPNs" "$out" "$MESSAGE"
 check "  ... and the settings say so" "$(wp option get internetdata_diagnostics --format=json)" '"gaps":\{"signals":\["vpn"\]'
 wp option delete internetdata_diagnostics > /dev/null
 wp option update internetdata_api_key max-key > /dev/null
+settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block)}"
+out="$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
+check "a paid key blocks VPNs" "$out" "$MESSAGE"
 settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas login block),\"min_hits\":3}"
 out="$(visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
 check_not "  ... and counts proxy sightings, letting one seen fewer times through" "$out" "$MESSAGE"
@@ -499,6 +502,23 @@ check_not "  ... without calling their connection a VPN" "$out" "$MESSAGE"
 check "  ... and logs it as a failed check" "$(wp db query "SELECT signals FROM wp_internetdata_activity WHERE area = 'login' ORDER BY last_seen DESC, id DESC LIMIT 1" --skip-column-names)" "^unavailable$"
 wp option update internetdata_api_key max-key > /dev/null
 
+echo "==> a lookup that throws"
+# Any fault inside a lookup, here one in a filter it runs, is a failed check like the others.
+docker exec "${run}-cli" sh -c "printf '%s\\n' '<?php' \
+    \"add_filter('internetdata_cache_ttl', static fn () => throw new Error('broken on purpose'));\" \
+    > /var/www/html/wp-content/mu-plugins/e2e-throw.php"
+settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"fail_closed\":false}"
+out="$(visit 81.2.69.170 http://wp/wp-login.php -d 'log=admin&pwd=secret-word&wp-submit=Log+In')"
+check "lets the visitor through to WordPress's own answer" "$out" "incorrect"
+settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"fail_closed\":true}"
+out="$(visit 81.2.69.171 http://wp/wp-login.php -d 'log=admin&pwd=secret-word&wp-submit=Log+In')"
+check "failing closed refuses them" "$out" "check your connection just now"
+check "  ... and the settings keep why" "$(wp option get internetdata_diagnostics --format=json)" '"kind":"server_error","message":"broken on purpose"'
+log="$(docker logs "${run}-wp" 2>&1)"
+check "  ... as PHP's error log does, once a minute" "$(grep -c '\[internetdata\] error: a check failed inside the plugin: Error: broken on purpose' <<< "$log")" '^1$'
+check_not "  ... with no trace, which would hold the visitor's password" "$log" "secret-word"
+docker exec "${run}-cli" rm /var/www/html/wp-content/mu-plugins/e2e-throw.php
+
 echo "==> the answer cache"
 settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas login block),\"min_hits\":3}"
 check_not "a residential proxy seen fewer times than asked passes" "$(visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
@@ -523,6 +543,10 @@ if command -v node > /dev/null && node -e "require(process.env.PLAYWRIGHT_MODULE
 else
     echo "  skipped: no node with playwright here"
 fi
+
+echo "==> PHP's error log"
+# A page that died holds no refusal either, so a visitor let through above could be one: this tells them apart.
+check "no visit above ended in a fatal error" "$(docker logs "${run}-wp" 2>&1 | grep -o 'PHP Fatal error.\{0,300\}' | sort -u)" "^$"
 
 echo "==> Plugin Check"
 wp plugin install plugin-check --activate > /dev/null

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace InternetData\WordPress;
 
 use InvalidArgumentException;
+use Throwable;
 use InternetData\WordPress\Vendor\InternetData\Bogon;
 use InternetData\WordPress\Vendor\InternetData\CapReachedException;
 use InternetData\WordPress\Vendor\InternetData\Client;
@@ -79,10 +80,20 @@ final class Detector
         return defined('INTERNETDATA_BASE_URL') ? (string) constant('INTERNETDATA_BASE_URL') : Client::DEFAULT_BASE_URL;
     }
 
-    /** The visitor behind this request, looked up once however many areas ask. */
+    /**
+     * The visitor behind this request, looked up once however many areas ask. Whatever the lookup throws
+     * makes it a failed one, so a fault in it can't take the visitor's page down.
+     */
     public function visit(): Visit
     {
-        return $this->visit ??= $this->lookUp();
+        if ($this->visit === null) {
+            try {
+                $this->visit = $this->lookUp();
+            } catch (Throwable $thrown) {
+                $this->visit = new Visit($this->address, error: $this->diagnostics->lookupThrew($thrown));
+            }
+        }
+        return $this->visit;
     }
 
     /** The visitor's address, resolved without a lookup. */

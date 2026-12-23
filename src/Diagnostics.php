@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace InternetData\WordPress;
 
+use Throwable;
 use InternetData\WordPress\Vendor\InternetData\ErrorKind;
 use InternetData\WordPress\Vendor\InternetData\InternetDataException;
 
@@ -21,12 +22,36 @@ final class Diagnostics
 {
     public const OPTION = 'internetdata_diagnostics';
     private const REWRITE_AFTER = HOUR_IN_SECONDS;
+    private const THROWN_LOGGED = 'internetdata_thrown_logged';
 
     /** A lookup that failed: the key, the quota or the API. */
     public function lookupFailed(InternetDataException $error): void
     {
         // Compared by kind alone: a timeout's message names its milliseconds, which differ every time.
         $this->note('lookup', ['kind' => $error->kind->value, 'message' => $error->getMessage()], ['kind']);
+    }
+
+    /**
+     * A lookup that threw anything but the SDK's own error, a fault of the plugin's or the SDK's, as the
+     * failed lookup it is to the visitor. PHP's error log hears of it at most once a minute, and gets no trace:
+     * its arguments can hold a visitor's password.
+     */
+    public function lookupThrew(Throwable $thrown): InternetDataException
+    {
+        $error = new InternetDataException(ErrorKind::ServerError, $thrown->getMessage(), previous: $thrown);
+        $this->lookupFailed($error);
+        if (get_transient(self::THROWN_LOGGED) === false) {
+            set_transient(self::THROWN_LOGGED, 1, MINUTE_IN_SECONDS);
+            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- the loud signal a site whose checks fail gets.
+            error_log(sprintf(
+                '[internetdata] error: a check failed inside the plugin: %s: %s, at %s:%d',
+                $thrown::class,
+                $thrown->getMessage(),
+                $thrown->getFile(),
+                $thrown->getLine(),
+            ));
+        }
+        return $error;
     }
 
     /**
