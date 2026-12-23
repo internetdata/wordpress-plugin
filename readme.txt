@@ -119,8 +119,6 @@ It sends visitors' IP addresses to InternetData for the areas you turn on, and a
 = 1.5.9 =
 * Security: on a site behind a proxy of its own, such as a local nginx, a visitor could send a CF-Connecting-IP header and choose which address was checked. The plugin now believes that header only when the request came through Cloudflare.
 * If your site is behind Cloudflare and then a load balancer that adds its own public address, as Google Cloud's does, set Visitor address under Advanced, or every visitor looks like the load balancer. The dashboard and the settings tell you when your own request looks like this.
-
-= 1.5.8 =
 * Visitors whose address runs a web server, as an office's or a home router's can, no longer get WordPress's critical error page. On a paid plan that says which addresses run one, every area that was on showed it to them, Log only included.
 * A check that breaks inside the plugin is now a failed check like any other: the visitor goes through, or is refused where you set that, and PHP's error log names what broke.
 

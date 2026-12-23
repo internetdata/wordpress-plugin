@@ -8,11 +8,6 @@ What each release changed for you, newest first. Each line is a commit's summary
 
 - Believe `CF-Connecting-IP` only from Cloudflare: behind a site's own proxy, a visitor could write it and choose the address checked ([`7ea156b`](https://github.com/internetdata/wordpress-plugin/commit/7ea156bff5553cb6b6cece02562aad1087df939d))
 - Say on the dashboard, and beside your own address in the settings, when that header came through something else. If your site is behind Cloudflare and then a load balancer that adds its own public address, set Visitor address under Advanced ([`7ea156b`](https://github.com/internetdata/wordpress-plugin/commit/7ea156bff5553cb6b6cece02562aad1087df939d), [`05d45ca`](https://github.com/internetdata/wordpress-plugin/commit/05d45cad690197bec56552369b2e8c73fc706966))
-
-## 1.5.8 - 2026-12-23
-
-### Fixes
-
 - Stop the critical error where a visitor's address runs a web server, on a paid plan that says which do ([`5833b29`](https://github.com/internetdata/wordpress-plugin/commit/5833b29d3a2e5c14a890efa5b4ac4211a9a61f49))
 - Treat any fault inside a check as a failed check: the visitor goes through, or is refused where you set that ([`46792f0`](https://github.com/internetdata/wordpress-plugin/commit/46792f0de809258b1d609365fd218ce29aecfc25), [`71d788c`](https://github.com/internetdata/wordpress-plugin/commit/71d788c05e0b2c32b67de4d1bd7228090022a8d6), [`b539341`](https://github.com/internetdata/wordpress-plugin/commit/b53934141425d33a740f0d3653cf6252c17e4f7d))
 - Name an address the plugin couldn't read as unknown, in Activity and in order notes ([`4039e75`](https://github.com/internetdata/wordpress-plugin/commit/4039e752e5672a73389df7d5915411eb6e30788e))
