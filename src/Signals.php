@@ -15,8 +15,8 @@ defined('ABSPATH') || exit;
  * (`free < starter < scale < max` since 2026-12-14). A lookup without a key carries Tor, relays and where
  * the address is, to the country, and a free key the same, on its organization's quota; starter adds
  * `is_vpn` and `is_hosting`; scale the proxy flags and the agent's verdict; max each proxy's detail, its
- * sightings included. Past a quota, or a paid plan's overage cap, the answer has the
- * basics and `cap_reached`, which the SDK raises, so the check fails.
+ * sightings included. Past a quota, or a paid plan's overage cap, the lookup is refused, which the SDK raises,
+ * so the check fails.
  */
 final class Signals
 {

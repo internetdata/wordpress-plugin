@@ -59,7 +59,7 @@ Connecting takes one click: sign in on internetdata.io in the tab that opens and
 * It checks only the areas you turn on, and asks about each address at most once every six hours.
 * If InternetData can't be reached within 2.5 seconds, the visitor is let through. You can choose to refuse them instead.
 * It works with page caches. A cached page is checked, and sent on, from the visitor's browser, or you can keep protected pages out of the cache so the server checks every visit. A refusal is never cached.
-* Google's, Bing's, Apple's and DuckDuckGo's crawlers are never refused from your pages or sent anywhere by a geo redirect. On a paid plan, neither is any other search engine's crawler whose operator vouches for its address.
+* Google's, Bing's, Apple's and DuckDuckGo's crawlers are never refused from your pages or sent anywhere by a geo redirect. On a paid plan that includes it, neither is any other search engine's crawler whose operator vouches for its address.
 * It finds the visitor's real address behind Cloudflare, a load balancer or another proxy, and believes a forwarding header only from the proxy that writes it.
 * It sends its requests through WordPress's own HTTP API, so your proxy settings and debugging tools see them.
 
@@ -82,7 +82,7 @@ Not through the sign-in area while "Administrators can always sign in" is ticked
 
 = How do I block or allow countries? =
 
-Tick Countries under What to block, choose Block these countries or Allow only these countries, and list them by their two-letter codes, such as DE, AT, CH. It reads where the visitor's address is rather than where their browser says they are. VPNs and proxies are how visitors get round a country rule, so it works best beside them, which needs a paid plan or a free key's full answers.
+Tick Countries under What to block, choose Block these countries or Allow only these countries, and list them by their two-letter codes, such as DE, AT, CH. It reads where the visitor's address is rather than where their browser says they are. VPNs and proxies are how visitors get round a country rule, so it works best beside them: VPNs need a paid plan, and proxies one that includes them.
 
 = How do geo redirects work? =
 
