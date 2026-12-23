@@ -4,7 +4,7 @@ Tags: block countries, geo redirect, geolocation, vpn, woocommerce
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.5.8
+Stable tag: 1.5.9
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -115,6 +115,10 @@ It sends visitors' IP addresses to InternetData for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.5.9 =
+* Security: on a site behind a proxy of its own, such as a local nginx, a visitor could send a CF-Connecting-IP header and choose which address was checked. The plugin now believes that header only when the request came through Cloudflare.
+* If your site is behind Cloudflare and then a load balancer that adds its own public address, as Google Cloud's does, set Visitor address under Advanced, or every visitor looks like the load balancer. The dashboard and the settings tell you when your own request looks like this.
 
 = 1.5.8 =
 * Visitors whose address runs a web server, as an office's or a home router's can, no longer get WordPress's critical error page. On a paid plan that says which addresses run one, every area that was on showed it to them, Log only included.

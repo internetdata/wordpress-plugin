@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.9 - 2026-12-23
+
+### Fixes
+
+- Believe `CF-Connecting-IP` only from Cloudflare: behind a site's own proxy, a visitor could write it and choose the address checked ([`7ea156b`](https://github.com/internetdata/wordpress-plugin/commit/7ea156bff5553cb6b6cece02562aad1087df939d))
+- Say on the dashboard, and beside your own address in the settings, when that header came through something else. If your site is behind Cloudflare and then a load balancer that adds its own public address, set Visitor address under Advanced ([`7ea156b`](https://github.com/internetdata/wordpress-plugin/commit/7ea156bff5553cb6b6cece02562aad1087df939d), [`05d45ca`](https://github.com/internetdata/wordpress-plugin/commit/05d45cad690197bec56552369b2e8c73fc706966))
+
 ## 1.5.8 - 2026-12-23
 
 ### Fixes
