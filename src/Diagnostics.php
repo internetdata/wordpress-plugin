@@ -39,18 +39,23 @@ final class Diagnostics
     public function lookupThrew(Throwable $thrown): InternetDataException
     {
         $error = new InternetDataException(ErrorKind::ServerError, $thrown->getMessage(), previous: $thrown);
-        $this->lookupFailed($error);
-        if (get_transient(self::THROWN_LOGGED) === false) {
+        try {
+            $this->lookupFailed($error);
+            if (get_transient(self::THROWN_LOGGED) !== false) {
+                return $error;
+            }
             set_transient(self::THROWN_LOGGED, 1, MINUTE_IN_SECONDS);
-            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- the loud signal a site whose checks fail gets.
-            error_log(sprintf(
-                '[internetdata] error: a check failed inside the plugin: %s: %s, at %s:%d',
-                $thrown::class,
-                $thrown->getMessage(),
-                $thrown->getFile(),
-                $thrown->getLine(),
-            ));
+        } catch (Throwable) {
+            // Where these are kept may be what broke the lookup, so the log hears of it every time instead.
         }
+        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- the loud signal a site whose checks fail gets.
+        error_log(sprintf(
+            '[internetdata] error: a check failed inside the plugin: %s: %s, at %s:%d',
+            $thrown::class,
+            $thrown->getMessage(),
+            $thrown->getFile(),
+            $thrown->getLine(),
+        ));
         return $error;
     }
 

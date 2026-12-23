@@ -214,7 +214,7 @@ final class Detector
             return null;
         }
         $visit = $this->visit();
-        if ($visit->ip === null || $visit->allowed) {
+        if ($visit->allowed) {
             return null;
         }
         if ($visit->error !== null) {

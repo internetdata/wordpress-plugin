@@ -517,7 +517,16 @@ check "  ... and the settings keep why" "$(wp option get internetdata_diagnostic
 log="$(docker logs "${run}-wp" 2>&1)"
 check "  ... as PHP's error log does, once a minute" "$(grep -c '\[internetdata\] error: a check failed inside the plugin: Error: broken on purpose' <<< "$log")" '^1$'
 check_not "  ... with no trace, which would hold the visitor's password" "$log" "secret-word"
-docker exec "${run}-cli" rm /var/www/html/wp-content/mu-plugins/e2e-throw.php
+# The same with one fault where the address is read, and another where its reason is kept.
+# A file of its own, since OPcache runs an overwritten one as it was for 2 seconds.
+docker exec "${run}-cli" sh -c "printf '%s\\n' '<?php' \"add_filter('internetdata_client_ip', static fn () => throw new Error('no address'));\" \
+    \"add_filter('pre_update_option_internetdata_diagnostics', static fn () => throw new Error('no storage'));\" \
+    > /var/www/html/wp-content/mu-plugins/e2e-throw-early.php"
+wp option delete internetdata_diagnostics > /dev/null
+out="$(visit 81.2.69.172 http://wp/wp-login.php -d 'log=admin&pwd=secret-word&wp-submit=Log+In')"
+check "  ... wherever the fault is" "$out" "check your connection just now"
+check "  ... naming the first one" "$(docker logs "${run}-wp" 2>&1 | tail -5)" "\[internetdata\] error: a check failed inside the plugin: Error: no address"
+docker exec "${run}-cli" sh -c "rm /var/www/html/wp-content/mu-plugins/e2e-throw*.php"
 
 echo "==> the answer cache"
 settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas login block),\"min_hits\":3}"
