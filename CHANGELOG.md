@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.8 - 2026-12-23
+
+### Fixes
+
+- Stop the critical error where a visitor's address runs a web server, on a paid plan that says which do ([`5833b29`](https://github.com/internetdata/wordpress-plugin/commit/5833b29d3a2e5c14a890efa5b4ac4211a9a61f49))
+- Treat any fault inside a check as a failed check: the visitor goes through, or is refused where you set that ([`46792f0`](https://github.com/internetdata/wordpress-plugin/commit/46792f0de809258b1d609365fd218ce29aecfc25))
+
 ## 1.5.7 - 2026-12-23
 
 ### Fixes

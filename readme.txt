@@ -4,7 +4,7 @@ Tags: block countries, geo redirect, geolocation, vpn, woocommerce
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.5.7
+Stable tag: 1.5.8
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -115,6 +115,10 @@ It sends visitors' IP addresses to InternetData for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.5.8 =
+* Visitors whose address runs a web server, as an office's or a home router's can, no longer get WordPress's critical error page. On a paid plan that says which addresses run one, every area that was on showed it to them, Log only included.
+* A check that breaks inside the plugin is now a failed check like any other: the visitor goes through, or is refused where you set that, and PHP's error log names what broke.
 
 = 1.5.7 =
 * Blocking forged crawlers now checks a visitor claiming to be any of 15 more named crawlers. Takes the InternetData PHP SDK 3.6.3.
