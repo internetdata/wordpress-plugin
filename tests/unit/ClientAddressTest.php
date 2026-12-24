@@ -31,6 +31,21 @@ final class ClientAddressTest extends TestCase
         $this->assertSame('81.2.69.142', (new ClientAddress(ClientAddress::AUTO))->resolve($server));
     }
 
+    /** A zone whose Pseudo IPv4 setting overwrites headers names an IPv6 visitor in CF-Connecting-IPv6 alone. */
+    public function testAnIpv6VisitorIsReadPastCloudflaresPseudoIpv4(): void
+    {
+        $v6 = '2a03:1b20:3:f011::a01d';
+        $server = [
+            'REMOTE_ADDR' => self::CLOUDFLARE_EDGE, 'HTTP_CF_CONNECTING_IP' => '240.16.0.1', 'HTTP_CF_CONNECTING_IPV6' => $v6,
+        ];
+        foreach ([ClientAddress::AUTO, ClientAddress::CLOUDFLARE] as $mode) {
+            $this->assertSame($v6, (new ClientAddress($mode))->resolve($server), $mode);
+        }
+        $forged = ['HTTP_CF_CONNECTING_IP' => self::VISITOR] + $server;
+        $this->assertSame(self::VISITOR, (new ClientAddress(ClientAddress::AUTO))->resolve($forged));
+        $this->assertSame('81.2.69.142', (new ClientAddress(ClientAddress::AUTO))->resolve(['REMOTE_ADDR' => '81.2.69.142'] + $server));
+    }
+
     /** The site's own proxy passes the header on as the visitor wrote it. */
     public function testAutoRefusesACloudflareHeaderTheSitesOwnProxyPassedOn(): void
     {

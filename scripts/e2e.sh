@@ -381,6 +381,19 @@ check "  ... on the dashboard too, which an administrator sees without looking f
     "InternetData: Your request carried CF-Connecting-IP"
 check_not "  ... and not where the request has none" "$(visit "$CLEAN" -b /tmp/inetd-admin 'http://wp/wp-admin/index.php')" \
     "Your request carried CF-Connecting-IP"
+inject filter "add_filter('internetdata_client_ip', static fn () => '${TOR}');"
+check_not "  ... nor where the site's own filter names the visitor" \
+    "$(visit "$CLEAN" -b /tmp/inetd-admin -H "CF-Connecting-IP: ${TOR}" 'http://wp/wp-admin/index.php')" \
+    "Your request carried CF-Connecting-IP"
+eject filter
+inject balancer "\$_SERVER['REMOTE_ADDR'] = '${CLEAN}';"
+check "a load balancer that connects from a public address is to be named as a proxy" \
+    "$(visit "$CLEAN" -b /tmp/inetd-admin -H "CF-Connecting-IP: ${TOR}" 'http://wp/wp-admin/index.php')" \
+    "since it came from ${CLEAN} .* to Behind another proxy, CDN or load balancer"
+eject balancer
+inject ttl "add_filter('internetdata_cache_ttl', static fn () => 0);"
+check "a cache of no seconds stops no check" "$(visit "$TOR" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
+eject ttl
 settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"proxy\":\"direct\"}"
 check_not "Direct ignores X-Forwarded-For" "$(visit "$TOR" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
 settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"proxy\":\"cloudflare\"}"

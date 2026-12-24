@@ -15,6 +15,7 @@ final class Request
         'HTTP_X_REAL_IP',
         'HTTP_TRUE_CLIENT_IP',
         'HTTP_CF_CONNECTING_IP',
+        'HTTP_CF_CONNECTING_IPV6',
         'HTTP_USER_AGENT',
         'REQUEST_URI',
     ];

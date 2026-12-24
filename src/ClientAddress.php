@@ -74,12 +74,28 @@ final class ClientAddress
                 ?? $this->named($server, 'X-Real-IP', $peer, [])
                 ?? $peer;
         }
-        $visitor = Address::normalize($server[self::HEADERS['CF-Connecting-IP']] ?? '');
+        $visitor = self::cloudflareVisitor($server);
         if ($visitor === null) {
             return $caller;
         }
         // Where no hop shows a public address no one could be checked, so believing the header there opens nothing.
         return Bogon::isBogon($caller) || Address::inBlocks($caller, self::cloudflare()) ? $visitor : $caller;
+    }
+
+    /**
+     * The visitor Cloudflare's headers name, whoever sent them. A zone whose Pseudo IPv4 setting overwrites headers puts
+     * a made-up address of 240.0.0.0/4, which nobody connects from, in CF-Connecting-IP, and an IPv6 visitor's own in
+     * CF-Connecting-IPv6.
+     *
+     * @param array<string, string> $server
+     */
+    public static function cloudflareVisitor(array $server): ?string
+    {
+        $ip = Address::normalize($server[self::HEADERS['CF-Connecting-IP']] ?? '');
+        if ($ip === null || !Address::inBlocks($ip, Address::blocks(['240.0.0.0/4']))) {
+            return $ip;
+        }
+        return Address::normalize($server['HTTP_CF_CONNECTING_IPV6'] ?? '') ?? $ip;
     }
 
     /**
@@ -97,6 +113,9 @@ final class ClientAddress
         $raw = trim($server[self::HEADERS[$header] ?? ''] ?? '');
         if ($raw === '' || !self::trusts($peer, $trusted)) {
             return null;
+        }
+        if ($header === 'CF-Connecting-IP') {
+            return self::cloudflareVisitor($server);
         }
         if ($header !== 'X-Forwarded-For') {
             return Address::normalize($raw);

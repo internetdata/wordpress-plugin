@@ -70,10 +70,10 @@ final class Detector
         ));
     }
 
-    /** Seconds an answer is kept. */
+    /** Seconds an answer is kept, one at least: a site that filters it to 0 wants none kept, and the SDK refuses a 0. */
     public static function cacheTtl(): int
     {
-        return (int) apply_filters('internetdata_cache_ttl', 6 * HOUR_IN_SECONDS);
+        return max(1, (int) apply_filters('internetdata_cache_ttl', 6 * HOUR_IN_SECONDS));
     }
 
     /** The API's origin. A constant points the plugin at another deployment, for testing it. */
