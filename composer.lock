@@ -340,16 +340,16 @@
         },
         {
             "name": "internetdata/internetdata",
-            "version": "v3.6.3",
+            "version": "v3.7.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/internetdata/sdk-php.git",
-                "reference": "599e02472416d9b95ed7a157bc482e3c487b9de3"
+                "reference": "1af4b117d0d44a0d69b35eee6391a1008894ce29"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/internetdata/sdk-php/zipball/599e02472416d9b95ed7a157bc482e3c487b9de3",
-                "reference": "599e02472416d9b95ed7a157bc482e3c487b9de3",
+                "url": "https://api.github.com/repos/internetdata/sdk-php/zipball/1af4b117d0d44a0d69b35eee6391a1008894ce29",
+                "reference": "1af4b117d0d44a0d69b35eee6391a1008894ce29",
                 "shasum": ""
             },
             "require": {
@@ -363,7 +363,8 @@
                 "psr/simple-cache": "^1.0 || ^2.0 || ^3.0"
             },
             "require-dev": {
-                "phpunit/phpunit": "^10.5 || ^11.0 || ^12.0 || ^13.0"
+                "phpunit/phpunit": "^10.5 || ^11.0 || ^12.0 || ^13.0",
+                "symfony/yaml": "^6.4 || ^7.0 || ^8.0"
             },
             "type": "library",
             "autoload": {
@@ -403,7 +404,7 @@
                 "issues": "https://github.com/internetdata/sdk-php/issues",
                 "source": "https://github.com/internetdata/sdk-php"
             },
-            "time": "2026-12-23T06:35:11+00:00"
+            "time": "2026-12-24T07:31:59+00:00"
         },
         {
             "name": "psr/http-client",
