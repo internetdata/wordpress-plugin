@@ -118,9 +118,10 @@ It sends visitors' IP addresses to InternetData for the areas you turn on, and a
 
 = 1.5.12 =
 * IPv6 visitors are checked where your Cloudflare zone has Pseudo IPv4 set to overwrite headers. They all went through unchecked.
-* Where a load balancer behind Cloudflare connects to your server itself, the dashboard now names the setting that works. It asked for one that doesn't.
+* Where a load balancer behind Cloudflare connects to your server itself, the dashboard and the settings now name the setting that works. They asked for one that doesn't.
 * That warning no longer shows where your own code already tells the plugin who the visitor is.
 * A site whose code sets the answers to be kept for 0 seconds is checked again.
+* A forged crawler that keeps changing its name is refused past its fourth one where your code keeps answers for less than an hour.
 
 = 1.5.11 =
 * The listing is now named InternetData – Country Blocker & Geo Redirect, so searches for either find it. Nothing in the plugin changed.

@@ -7,8 +7,9 @@ What each release changed for you, newest first. Each line is a commit's summary
 ### Fixes
 
 - Check IPv6 visitors where Cloudflare's Pseudo IPv4 overwrites their address, which let them all through unchecked ([`a49978e`](https://github.com/internetdata/wordpress-plugin/commit/a49978e59bd4163362c94e1603b69ede13a854ca))
-- Name the setting that works where a load balancer behind Cloudflare connects to your server itself: the dashboard asked for one that doesn't ([`a49978e`](https://github.com/internetdata/wordpress-plugin/commit/a49978e59bd4163362c94e1603b69ede13a854ca))
-- Stop that warning where the `internetdata_client_ip` filter already names the visitor ([`a49978e`](https://github.com/internetdata/wordpress-plugin/commit/a49978e59bd4163362c94e1603b69ede13a854ca))
+- Name the setting that works where a load balancer behind Cloudflare connects to your server itself: the dashboard asked for one that doesn't ([`a49978e`](https://github.com/internetdata/wordpress-plugin/commit/a49978e59bd4163362c94e1603b69ede13a854ca)), ([`c13658c`](https://github.com/internetdata/wordpress-plugin/commit/c13658cd2e5bb0cbcc43dba90f7d4c9962bdf152))
+- Stop that warning where the `internetdata_client_ip` filter already names the visitor ([`a49978e`](https://github.com/internetdata/wordpress-plugin/commit/a49978e59bd4163362c94e1603b69ede13a854ca)), ([`c13658c`](https://github.com/internetdata/wordpress-plugin/commit/c13658cd2e5bb0cbcc43dba90f7d4c9962bdf152))
+- Refuse a forged crawler past its fourth user agent where the `internetdata_cache_ttl` filter keeps answers for less than an hour ([`c13658c`](https://github.com/internetdata/wordpress-plugin/commit/c13658cd2e5bb0cbcc43dba90f7d4c9962bdf152))
 - Go on checking where the `internetdata_cache_ttl` filter returns 0 ([`a49978e`](https://github.com/internetdata/wordpress-plugin/commit/a49978e59bd4163362c94e1603b69ede13a854ca))
 
 ## 1.5.11 - 2026-12-24
