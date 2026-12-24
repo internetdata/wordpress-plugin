@@ -1,4 +1,4 @@
-=== InternetData ===
+=== InternetData – Country Blocker & Geo Redirect ===
 Contributors: internetdata
 Tags: block countries, geo redirect, geolocation, vpn, woocommerce
 Requires at least: 6.4
@@ -8,7 +8,7 @@ Stable tag: 1.5.10
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
-Block or allow countries, send visitors to the right site for theirs, and catch sign-ups, comments and WooCommerce orders from VPNs, Tor and hosting.
+Country blocker and geo redirect: block or allow countries, send visitors to their own site, and catch sign-ups and orders from VPNs, Tor and hosting.
 
 == Description ==
 

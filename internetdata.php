@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: InternetData
+ * Plugin Name: InternetData – Country Blocker & Geo Redirect
  * Plugin URI: https://docs.internetdata.io/integrations/wordpress
  * Description: Block, hold or flag sign-ins, sign-ups, comments, contact forms, WooCommerce orders and pages by country or from VPNs, proxies, Tor and hosting networks, and send visitors on by their country.
  * Version: 1.5.10
