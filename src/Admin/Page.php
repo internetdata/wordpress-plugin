@@ -396,29 +396,30 @@ final class Page
         }
         $peer = $server['REMOTE_ADDR'] ?? '';
         $forwarded = array_filter(ClientAddress::HEADERS, static fn (string $var): bool => ($server[$var] ?? '') !== '');
-        if ($forwarded !== [] && $ip === \InternetData\WordPress\Address::normalize($peer) && !Bogon::isBogon($ip)) {
+        if ($this->refusedCloudflare($ip, $server)) {
+            printf('<p class="inetd-warn">%s</p>', esc_html($this->cloudflareWarning($ip, $server)));
+        } elseif ($forwarded !== [] && $ip === \InternetData\WordPress\Address::normalize($peer) && !Bogon::isBogon($ip)) {
             printf('<p class="description">%s</p>', esc_html(sprintf(
                 /* translators: 1: an IP address; 2: header names. */
                 __('Your request came from %1$s and carried %2$s, which the plugin does not believe from that address. If %1$s is your CDN or proxy, set Visitor address under Advanced to trust it.', 'internetdata'),
                 $peer,
                 implode(', ', array_keys($forwarded)),
             )));
-        } elseif ($this->refusedCloudflare($ip, $server)) {
-            printf('<p class="inetd-warn">%s</p>', esc_html($this->cloudflareWarning($ip, $server)));
         }
         echo '</div>';
     }
 
     /**
      * Whether working the address out passed over a Cloudflare header: a load balancer between Cloudflare and the site that
-     * adds its own public address looks like the visitor.
+     * adds its own public address looks like the visitor. Not where the site's own filter named them.
      *
      * @param array<string, string> $server
      */
     private function refusedCloudflare(string $ip, array $server): bool
     {
         $named = ClientAddress::cloudflareVisitor($server);
-        return $this->plugin->settings->get('proxy') === ClientAddress::AUTO && $named !== null && $named !== $ip;
+        return $this->plugin->settings->get('proxy') === ClientAddress::AUTO && $named !== null && $named !== $ip
+            && !$this->plugin->detector->addressFiltered();
     }
 
     /** @param array<string, string> $server */
@@ -429,7 +430,7 @@ final class Page
         if ($ip === \InternetData\WordPress\Address::normalize($server['REMOTE_ADDR'] ?? '')) {
             return sprintf(
                 /* translators: %s: an IP address. */
-                __('Your request carried CF-Connecting-IP, which the plugin does not believe, since it came from %s and that is not one of Cloudflare\'s addresses. If that is a load balancer of yours behind Cloudflare, set Visitor address under Advanced to Behind another proxy, CDN or load balancer, with its addresses and CF-Connecting-IP as the header. Until then every visitor may look like that address.', 'internetdata'),
+                __('Your request carried CF-Connecting-IP, which the plugin does not believe, since it came from %s and that is not one of Cloudflare\'s addresses. If that is a load balancer of yours that takes traffic from Cloudflare alone, set Visitor address under Advanced to Behind another proxy, CDN or load balancer, with its addresses and CF-Connecting-IP as the header. Until then every visitor may look like that address.', 'internetdata'),
                 $ip,
             );
         }

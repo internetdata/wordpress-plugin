@@ -35,6 +35,8 @@ final class Detector
     private ?Client $client = null;
     private ?string $address = null;
     private bool $resolved = false;
+    /** Whether the site's own filter named another address than the settings do. */
+    private bool $filtered = false;
     private ?Throwable $addressFault = null;
     private ?string $agent = null;
     private bool $agentRead = false;
@@ -126,8 +128,17 @@ final class Detector
          * @param string|null $ip
          * @param array<string, string> $server
          */
-        $ip = apply_filters('internetdata_client_ip', $ip, $server);
-        return is_string($ip) ? Address::normalize($ip) : null;
+        $named = apply_filters('internetdata_client_ip', $ip, $server);
+        $named = is_string($named) ? Address::normalize($named) : null;
+        $this->filtered = $named !== $ip;
+        return $named;
+    }
+
+    /** Whether the visitor's address is the site's own filter's word, which no setting changes. */
+    public function addressFiltered(): bool
+    {
+        $this->address();
+        return $this->filtered;
     }
 
     /**
@@ -157,7 +168,8 @@ final class Detector
 
     private function claims(): Claims
     {
-        return new Claims(new Store(), self::cacheTtl());
+        // The SDK's core keeps its own count of an address's agents an hour, and sends none past it.
+        return new Claims(new Store(), max(HOUR_IN_SECONDS, self::cacheTtl()));
     }
 
     /**

@@ -316,6 +316,14 @@ done
 check "  ... while every crawler the address claims is refused" "$codes" "^(403){8}$"
 check "  ... at most four of them carried by a lookup" \
     "$(docker exec "${run}-stub" sh -c "grep -c ' /${CLEAN} max-key ua=' /tmp/stub.log || true")" "^4$"
+inject short "add_filter('internetdata_cache_ttl', static fn () => 0);"
+codes=""
+for i in 1 2 3 4 5 6; do
+    [ "$i" != 5 ] || sleep 2
+    codes+="$(visit "$FRENCH" http://wp/ -A "${GOOGLEBOT_AGENT} ${i}" -o /dev/null -w '%{http_code}')"
+done
+check "  ... and refused as long where the site keeps no answers" "$codes" "^(403){6}$"
+eject short
 wp option delete internetdata_api_key > /dev/null
 settings "{\"signals\":[\"tor\",\"hosting\"],\"areas\":$(areas pages block),\"pages_scope\":\"site\"}"
 out="$(visit "$TOR" http://wp/wp-json/internetdata/v1/check -H 'Content-Type: application/json' -d '{"path":"/"}')"
@@ -381,7 +389,7 @@ check "  ... on the dashboard too, which an administrator sees without looking f
     "InternetData: Your request carried CF-Connecting-IP"
 check_not "  ... and not where the request has none" "$(visit "$CLEAN" -b /tmp/inetd-admin 'http://wp/wp-admin/index.php')" \
     "Your request carried CF-Connecting-IP"
-inject filter "add_filter('internetdata_client_ip', static fn () => '${TOR}');"
+inject filter "add_filter('internetdata_client_ip', static fn () => '${FRENCH}');"
 check_not "  ... nor where the site's own filter names the visitor" \
     "$(visit "$CLEAN" -b /tmp/inetd-admin -H "CF-Connecting-IP: ${TOR}" 'http://wp/wp-admin/index.php')" \
     "Your request carried CF-Connecting-IP"
@@ -389,6 +397,9 @@ eject filter
 inject balancer "\$_SERVER['REMOTE_ADDR'] = '${CLEAN}';"
 check "a load balancer that connects from a public address is to be named as a proxy" \
     "$(visit "$CLEAN" -b /tmp/inetd-admin -H "CF-Connecting-IP: ${TOR}" 'http://wp/wp-admin/index.php')" \
+    "since it came from ${CLEAN} .* to Behind another proxy, CDN or load balancer"
+check "  ... in the settings too, where the choice is made" \
+    "$(visit "$CLEAN" -b /tmp/inetd-admin -H "CF-Connecting-IP: ${TOR}" 'http://wp/wp-admin/options-general.php?page=internetdata')" \
     "since it came from ${CLEAN} .* to Behind another proxy, CDN or load balancer"
 eject balancer
 inject ttl "add_filter('internetdata_cache_ttl', static fn () => 0);"

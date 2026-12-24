@@ -69,7 +69,7 @@ The plugin starts from whoever connected to your server and works back to the vi
 
 A proxy of yours that sets `X-Real-IP` alone needs that header named under Advanced too.
 
-One setup needs your help: Cloudflare in front of a load balancer that adds its own public address, as Google Cloud's does. If a proxy of yours is behind that load balancer, choose **Behind Cloudflare**, provided your server takes traffic from Cloudflare alone. If the load balancer connects to your server itself, name its addresses, with `CF-Connecting-IP` as the header. The dashboard tells you when your own request looks like this.
+One setup needs your help: Cloudflare in front of a load balancer that adds its own public address, as Google Cloud's does. If a proxy of yours is behind that load balancer, choose **Behind Cloudflare**, provided your server takes traffic from Cloudflare alone. If the load balancer connects to your server itself, name its addresses, with `CF-Connecting-IP` as the header, provided it takes traffic from Cloudflare alone. Otherwise a visitor who connects to it directly writes that header and chooses the address checked. The dashboard tells you when your own request looks like this.
 
 The settings page shows the address the plugin sees for you, and says so when your own request carried a forwarding header it didn't believe.
 
