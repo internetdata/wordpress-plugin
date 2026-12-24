@@ -4,7 +4,7 @@ Tags: block countries, geo redirect, geolocation, vpn, woocommerce
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.5.11
+Stable tag: 1.5.12
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -115,6 +115,12 @@ It sends visitors' IP addresses to InternetData for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.5.12 =
+* IPv6 visitors are checked where your Cloudflare zone has Pseudo IPv4 set to overwrite headers. They all went through unchecked.
+* Where a load balancer behind Cloudflare connects to your server itself, the dashboard now names the setting that works. It asked for one that doesn't.
+* That warning no longer shows where your own code already tells the plugin who the visitor is.
+* A site whose code sets the answers to be kept for 0 seconds is checked again.
 
 = 1.5.11 =
 * The listing is now named InternetData – Country Blocker & Geo Redirect, so searches for either find it. Nothing in the plugin changed.

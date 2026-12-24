@@ -2,6 +2,15 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.12 - 2026-12-24
+
+### Fixes
+
+- Check IPv6 visitors where Cloudflare's Pseudo IPv4 overwrites their address, which let them all through unchecked ([`a49978e`](https://github.com/internetdata/wordpress-plugin/commit/a49978e59bd4163362c94e1603b69ede13a854ca))
+- Name the setting that works where a load balancer behind Cloudflare connects to your server itself: the dashboard asked for one that doesn't ([`a49978e`](https://github.com/internetdata/wordpress-plugin/commit/a49978e59bd4163362c94e1603b69ede13a854ca))
+- Stop that warning where the `internetdata_client_ip` filter already names the visitor ([`a49978e`](https://github.com/internetdata/wordpress-plugin/commit/a49978e59bd4163362c94e1603b69ede13a854ca))
+- Go on checking where the `internetdata_cache_ttl` filter returns 0 ([`a49978e`](https://github.com/internetdata/wordpress-plugin/commit/a49978e59bd4163362c94e1603b69ede13a854ca))
+
 ## 1.5.11 - 2026-12-24
 
 ### Fixes
