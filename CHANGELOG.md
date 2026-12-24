@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.10 - 2026-12-24
+
+### Fixes
+
+- Bundle `internetdata/internetdata` 3.7.1: blocking forged crawlers now checks 8 more named crawlers ([`3aaa917`](https://github.com/internetdata/wordpress-plugin/commit/3aaa917442ec3f035f8fc6b9b445477e91e9b35d))
+
 ## 1.5.9 - 2026-12-23
 
 ### Fixes
