@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.11 - 2026-12-24
+
+### Fixes
+
+- Name it a country blocker and geo redirect in the plugin directory, so searching for either finds it ([`2c0f478`](https://github.com/internetdata/wordpress-plugin/commit/2c0f4784c29598636d9c2171a538a38369c78006))
+
 ## 1.5.10 - 2026-12-24
 
 ### Fixes
