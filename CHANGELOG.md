@@ -2,6 +2,18 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.13 - 2026-12-25
+
+### Fixes
+
+- Say on the dashboard and in the settings when your own proxy sets `X-Real-IP` and no `X-Forwarded-For`. Until you name `X-Real-IP` under Advanced, a visitor can send the other header and choose the address checked ([`fad2549`](https://github.com/internetdata/wordpress-plugin/commit/fad25498747993984c2d09f82b63b61d7d90fa91))
+- Stop the warning about Cloudflare's header on any site whose `internetdata_client_ip` filter names the visitor ([`fad2549`](https://github.com/internetdata/wordpress-plugin/commit/fad25498747993984c2d09f82b63b61d7d90fa91))
+- With Forged crawlers on, refuse a client that says Googlebot, Bingbot, Applebot or DuckDuckBot from an address their owners don't publish, once its address has used its four lookups with a crawler's name ([`fad2549`](https://github.com/internetdata/wordpress-plugin/commit/fad25498747993984c2d09f82b63b61d7d90fa91)), ([`c181453`](https://github.com/internetdata/wordpress-plugin/commit/c181453979949870879e6f58546aafa200f3b79e))
+- Refuse each of several forged crawlers that arrive at once from one address: some passed without a verdict ([`fad2549`](https://github.com/internetdata/wordpress-plugin/commit/fad25498747993984c2d09f82b63b61d7d90fa91))
+- See a forged crawler that hides its name after 1,024 other characters, behind a stray byte or in angle brackets ([`fad2549`](https://github.com/internetdata/wordpress-plugin/commit/fad25498747993984c2d09f82b63b61d7d90fa91)), ([`d9db362`](https://github.com/internetdata/wordpress-plugin/commit/d9db362b0469e2b6892c3b67cd92d406565dbdd2))
+- Leave forged crawlers alone where your own `internetdata_condition` rule doesn't ask for them ([`d9db362`](https://github.com/internetdata/wordpress-plugin/commit/d9db362b0469e2b6892c3b67cd92d406565dbdd2))
+- Bundle `internetdata/internetdata` 3.8.0 ([`fad2549`](https://github.com/internetdata/wordpress-plugin/commit/fad25498747993984c2d09f82b63b61d7d90fa91))
+
 ## 1.5.12 - 2026-12-24
 
 ### Fixes

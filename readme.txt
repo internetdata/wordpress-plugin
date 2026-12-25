@@ -4,7 +4,7 @@ Tags: block countries, geo redirect, geolocation, vpn, woocommerce
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.5.12
+Stable tag: 1.5.13
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -115,6 +115,13 @@ It sends visitors' IP addresses to InternetData for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.5.13 =
+* If your own proxy, such as an nginx, sets X-Real-IP and no X-Forwarded-For, the dashboard and the settings now say so. Until you choose X-Real-IP under Advanced, a visitor can send the other header and pick the address that is checked.
+* The warning about Cloudflare's header no longer shows where your own code tells the plugin who the visitor is.
+* Forged crawlers now refuses each of several that arrive at once, one that hides its name in the user agent, and one that says Googlebot, Bingbot, Applebot or DuckDuckBot from an address those companies don't publish. Some of them got in.
+* Where your own code replaces an area's rule, forged crawlers are refused only if that rule asks for it.
+* Takes the InternetData PHP SDK 3.8.0.
 
 = 1.5.12 =
 * IPv6 visitors are checked where your Cloudflare zone has Pseudo IPv4 set to overwrite headers. They all went through unchecked.
