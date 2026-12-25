@@ -43,6 +43,9 @@ final class ClaimsTest extends TestCase
         $this->assertFalse(Claims::doubted('feed-reader-bot/1.0'));
         $ads = 'Mozilla/5.0 (compatible; adidxbot/2.0; +http://www.bing.com/bingbot.htm)';
         $this->assertFalse(Claims::doubted($ads), "a link to Bingbot's page");
+        foreach (['http://x,Googlebot/2.1', '+http://example.com/Googlebot/2.1', '+http://www.bing.com/bingbot.htm/Googlebot/2.1'] as $link) {
+            $this->assertTrue(Claims::doubted("Mozilla/5.0 (compatible; {$link})"), "a name in a link: {$link}");
+        }
         $this->assertFalse(Claims::hidden('Googlebot/2.1'));
         $this->assertTrue(Claims::hidden('x-bot ' . str_repeat('x', 1100) . ' Googlebot/2.1'), 'behind another name');
     }
