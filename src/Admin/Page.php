@@ -194,6 +194,8 @@ final class Page
         $ip = $where && !$here ? $this->plugin->detector->address() : null;
         if ($ip !== null && $this->refusedCloudflare($ip, $server)) {
             printf('<div class="notice notice-warning"><p>InternetData: %s</p></div>', esc_html($this->cloudflareWarning($ip, $server)));
+        } elseif ($ip !== null && $this->realIpAlone($server)) {
+            printf('<div class="notice notice-warning"><p>InternetData: %s</p></div>', esc_html($this->realIpWarning()));
         }
         if ($screen !== null && $screen->id === 'plugins' && get_option(self::SET_UP) !== '1') {
             printf(
@@ -398,6 +400,8 @@ final class Page
         $forwarded = array_filter(ClientAddress::HEADERS, static fn (string $var): bool => ($server[$var] ?? '') !== '');
         if ($this->refusedCloudflare($ip, $server)) {
             printf('<p class="inetd-warn">%s</p>', esc_html($this->cloudflareWarning($ip, $server)));
+        } elseif ($this->realIpAlone($server)) {
+            printf('<p class="inetd-warn">%s</p>', esc_html($this->realIpWarning()));
         } elseif ($forwarded !== [] && $ip === \InternetData\WordPress\Address::normalize($peer) && !Bogon::isBogon($ip)) {
             printf('<p class="description">%s</p>', esc_html(sprintf(
                 /* translators: 1: an IP address; 2: header names. */
@@ -420,6 +424,22 @@ final class Page
         $named = ClientAddress::cloudflareVisitor($server);
         return $this->plugin->settings->get('proxy') === ClientAddress::AUTO && $named !== null && $named !== $ip
             && !$this->plugin->detector->addressFiltered();
+    }
+
+    /**
+     * Whether the site's own proxy sets X-Real-IP and no X-Forwarded-For, which a visitor can then write themselves.
+     *
+     * @param array<string, string> $server
+     */
+    private function realIpAlone(array $server): bool
+    {
+        return $this->plugin->settings->get('proxy') === ClientAddress::AUTO && ClientAddress::realIpAlone($server)
+            && !$this->plugin->detector->addressFiltered();
+    }
+
+    private function realIpWarning(): string
+    {
+        return __('Your own proxy names visitors in X-Real-IP and sets no X-Forwarded-For, so a visitor can send an X-Forwarded-For of their own and choose the address that is checked. Set Visitor address under Advanced to Behind another proxy, CDN or load balancer, with X-Real-IP as the header. Its addresses can stay empty.', 'internetdata');
     }
 
     /** @param array<string, string> $server */

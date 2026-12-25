@@ -6,6 +6,7 @@ namespace InternetData\WordPress;
 
 use InvalidArgumentException;
 use Throwable;
+use InternetData\WordPress\Areas\Pages;
 use InternetData\WordPress\Vendor\InternetData\Bogon;
 use InternetData\WordPress\Vendor\InternetData\CapReachedException;
 use InternetData\WordPress\Vendor\InternetData\Client;
@@ -35,14 +36,15 @@ final class Detector
     private ?Client $client = null;
     private ?string $address = null;
     private bool $resolved = false;
-    /** Whether the site's own filter named another address than the settings do. */
-    private bool $filtered = false;
     private ?Throwable $addressFault = null;
     private ?string $agent = null;
     private bool $agentRead = false;
     /** A crawler claimed past its address's bound, whose verdict an earlier claim from there gives. */
     private bool $pastBound = false;
     private bool $spoofedBefore = false;
+    private bool $doubted = false;
+    /** Whether the SDK's core kept the crawler's agent off a lookup that was to carry it. */
+    private bool $withheld = false;
     /** @var array<string, Verdict|null> */
     private array $judged = [];
 
@@ -128,17 +130,14 @@ final class Detector
          * @param string|null $ip
          * @param array<string, string> $server
          */
-        $named = apply_filters('internetdata_client_ip', $ip, $server);
-        $named = is_string($named) ? Address::normalize($named) : null;
-        $this->filtered = $named !== $ip;
-        return $named;
+        $ip = apply_filters('internetdata_client_ip', $ip, $server);
+        return is_string($ip) ? Address::normalize($ip) : null;
     }
 
-    /** Whether the visitor's address is the site's own filter's word, which no setting changes. */
+    /** Whether the site's own filter has the last word on the visitor's address, which no setting changes. */
     public function addressFiltered(): bool
     {
-        $this->address();
-        return $this->filtered;
+        return has_filter('internetdata_client_ip') !== false;
     }
 
     /**
@@ -155,11 +154,16 @@ final class Detector
             }
             $ip = $this->address();
             try {
-                [$sent, $this->spoofedBefore] = $ip === null ? [true, false] : $this->claims()->plan($ip, $agent);
+                [$sent, $this->spoofedBefore] = match (true) {
+                    Claims::hidden($agent) => [false, false],
+                    $ip === null => [true, false],
+                    default => $this->claims()->plan($ip, $agent),
+                };
             } catch (Throwable) {
                 // As on an address's first visit. The lookup that follows meets the same fault, and logs it.
                 $sent = true;
             }
+            $this->doubted = Claims::doubted($agent);
             $this->agent = $sent ? $agent : null;
             $this->pastBound = !$sent;
         }
@@ -235,13 +239,13 @@ final class Detector
         $action = $this->settings->action($area);
         $signals = $this->settings->signals($area);
         // A lookup that carried no agent has no verdict to read: a browser has none to forge, and a crawler
-        // claimed past its address's bound takes the verdict of the address's earlier claims.
-        $forged = false;
+        // claimed past its address's bound takes the verdict of the address's earlier claims, or of the address.
+        $unsent = false;
         if ($this->agent() === null) {
-            $forged = $this->pastBound && $this->spoofedBefore && in_array('spoofed', $signals, true);
+            $unsent = $this->pastBound && ($this->spoofedBefore || $this->doubted) && in_array('spoofed', $signals, true);
             $signals = array_values(array_diff($signals, ['spoofed']));
         }
-        if ($action === 'off' || ($signals === [] && $billing === '' && !$forged)) {
+        if ($action === 'off' || ($signals === [] && $billing === '' && !$unsent)) {
             return null;
         }
         $visit = $this->visit();
@@ -258,9 +262,16 @@ final class Detector
         if ($result === null || $result->isBogon || ($passes !== null && $passes($result))) {
             return null;
         }
+        // The core counts an agent before its lookup and the plugin after, so of many at once it withholds some that
+        // the plugin had room for.
+        if ($this->withheld && in_array('spoofed', $signals, true)) {
+            $signals = array_values(array_diff($signals, ['spoofed']));
+            $unsent = true;
+        }
         $matched = $this->matched($area, $signals, $result);
         // An address its bot's operator vouches for never inherits a verdict.
-        if ($forged && $result->bot?->verified !== true) {
+        if ($unsent && $result->bot?->verified !== true
+            && ($this->spoofedBefore || ($this->doubted && self::doubtful($visit->ip, $result)))) {
             $matched[] = 'spoofed';
         }
         $country = $result->location->country;
@@ -319,6 +330,15 @@ final class Detector
         return $matched === [] ? ['custom'] : $matched;
     }
 
+    /**
+     * Whether an address can't be a crawler's, for a doubted claim that no lookup carried: a plan that answers `bot`
+     * judges agents too, so on any other the claim stays unknown, and the search engines publish where they crawl from.
+     */
+    private static function doubtful(?string $ip, Result $result): bool
+    {
+        return $result->bot !== null && $ip !== null && !Pages::isSearchCrawler($ip);
+    }
+
     private function flag(Verdict $verdict): ?Verdict
     {
         /**
@@ -362,7 +382,14 @@ final class Detector
             static fn (): string => $ip,
         );
         $lookup = $core->evaluate(null, $agent);
-        if ($agent !== null && $lookup?->result !== null) {
+        $this->withheld = $lookup?->agentWithheld === true;
+        if ($this->withheld) {
+            // Another request may have had its verdict since this one looked.
+            $this->keep(function () use ($ip, $agent): void {
+                [, $this->spoofedBefore] = $this->claims()->plan($ip, (string) $agent);
+            });
+        }
+        if ($agent !== null && !$this->withheld && $lookup?->result !== null) {
             $this->keep(fn () => $this->claims()->note($ip, $agent, $lookup->result->userAgent?->verdict));
         }
         $this->keep(fn () => $this->noteOutcome($ip, $lookup));

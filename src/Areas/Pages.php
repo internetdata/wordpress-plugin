@@ -154,7 +154,7 @@ final class Pages
     private function crawler(): bool
     {
         $ip = $this->detector->address();
-        return $ip !== null && Address::inBlocks($ip, self::crawlers());
+        return $ip !== null && self::isSearchCrawler($ip);
     }
 
     private function refuse(Verdict $verdict): never
@@ -251,6 +251,12 @@ final class Pages
             }
         }
         return false;
+    }
+
+    /** Whether Google, Bing, Apple or DuckDuckGo publishes the address as one its crawler uses. */
+    public static function isSearchCrawler(string $ip): bool
+    {
+        return Address::inBlocks($ip, self::crawlers());
     }
 
     /** @return list<array{0: string, 1: string}> */

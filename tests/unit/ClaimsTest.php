@@ -33,6 +33,20 @@ final class ClaimsTest extends TestCase
         $this->assertSame(Core::MAX_AGENTS_PER_ADDRESS, Claims::MAX_AGENTS);
     }
 
+    /** Where no lookup carried the agent, its name alone says whether the address has to bear it out. */
+    public function testDoubtsAnAgentWhoseCrawlerPublishesItsAddresses(): void
+    {
+        $this->assertTrue(Claims::doubted('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'));
+        $this->assertTrue(Claims::doubted('Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)'));
+        $this->assertTrue(Claims::doubted(str_repeat('x', 1100) . ' GPTBot/1.4'));
+        $this->assertFalse(Claims::doubted('Mozilla/5.0 (compatible; GPTBot/1.4; +https://openai.com/gptbot)'));
+        $this->assertFalse(Claims::doubted('feed-reader-bot/1.0'));
+        $ads = 'Mozilla/5.0 (compatible; adidxbot/2.0; +http://www.bing.com/bingbot.htm)';
+        $this->assertFalse(Claims::doubted($ads), "a link to Bingbot's page");
+        $this->assertFalse(Claims::hidden('Googlebot/2.1'));
+        $this->assertTrue(Claims::hidden('x-bot ' . str_repeat('x', 1100) . ' Googlebot/2.1'), 'behind another name');
+    }
+
     /** The store calls WordPress, which this suite has not: reaching it for a private address is an error. */
     public function testKeepsNothingForAPrivateAddress(): void
     {

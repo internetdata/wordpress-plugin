@@ -41,7 +41,7 @@ Countries, VPNs, Tor, public proxies, residential proxies, mobile proxies, datac
 
 Countries are listed by their two-letter codes, and either blocked or the only ones allowed, so `DE, AT, CH` with Allow only these countries refuses everyone else. A visitor whose address has no known country is let through. A visitor refused for their country alone is told the site isn't available there, rather than to turn off a VPN.
 
-Forged crawlers, on a paid plan that includes it, refuses a client whose user agent claims a crawler, such as Googlebot, from an address that crawler doesn't use. While an area uses it, a lookup carries the visitor's user agent when it names a crawler, never a browser's, for at most four crawler agents per address every six hours, and a crawler an address claims past those is refused if one before it was.
+Forged crawlers, on a paid plan that includes it, refuses a client whose user agent claims a crawler, such as Googlebot, from an address that crawler doesn't use. While an area uses it, a lookup carries the visitor's user agent when it names a crawler, never a browser's, for at most four crawler agents per address every six hours, and a crawler an address claims past those is refused if one before it was. Past them, a client that says Googlebot, Bingbot, Applebot or DuckDuckBot is refused from any address those companies don't publish, and so is one that hides its crawler's name after 1,024 other characters.
 
 Residential, mobile and datacenter proxies can also be held to a number of sightings: at 3, an address counts only once it has been seen in a proxy pool three times, which spares a home connection that was rented out once.
 
@@ -67,7 +67,7 @@ The plugin starts from whoever connected to your server and works back to the vi
 - **Cloudflare** names the visitor in `CF-Connecting-IP`. The plugin believes that header only when the caller it worked back to is one of Cloudflare's own addresses, since anyone else can write it too.
 - **Anything else with a public address of its own** has to be named under Advanced > Visitor address, with the header it writes. Until it is, every visitor looks like that proxy.
 
-A proxy of yours that sets `X-Real-IP` alone needs that header named under Advanced too.
+A proxy of yours that sets `X-Real-IP` and no `X-Forwarded-For` needs that header named under Advanced too. It passes on whatever `X-Forwarded-For` a visitor sent, and until you name the other header, the plugin reads that one and checks the address in it. The dashboard says so when your own request shows such a proxy.
 
 One setup needs your help: Cloudflare in front of a load balancer that adds its own public address, as Google Cloud's does. If a proxy of yours is behind that load balancer, choose **Behind Cloudflare**, provided your server takes traffic from Cloudflare alone. If the load balancer connects to your server itself, name its addresses, with `CF-Connecting-IP` as the header, provided it takes traffic from Cloudflare alone. Otherwise a visitor who connects to it directly writes that header and chooses the address checked. The dashboard tells you when your own request looks like this.
 

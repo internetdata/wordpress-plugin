@@ -106,6 +106,26 @@ final class ClientAddressTest extends TestCase
         $this->assertSame(self::VISITOR, (new ClientAddress(ClientAddress::AUTO))->resolve($server));
     }
 
+    /** A proxy that writes X-Forwarded-For writes it on each request, so one without it says that this proxy doesn't. */
+    public function testTellsAProxyThatSetsRealIpAlone(): void
+    {
+        $alone = ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_X_REAL_IP' => self::VISITOR];
+        $this->assertTrue(ClientAddress::realIpAlone($alone));
+        $this->assertTrue(ClientAddress::realIpAlone(['HTTP_X_FORWARDED_FOR' => ' '] + $alone));
+        foreach ([
+            'both' => ['HTTP_X_FORWARDED_FOR' => self::VISITOR],
+            'a CDN in front, whose own header the proxy passes on' => [
+                'HTTP_X_FORWARDED_FOR' => self::VISITOR, 'HTTP_X_REAL_IP' => '81.2.69.142',
+            ],
+            'Cloudflare in front' => ['HTTP_CF_CONNECTING_IP' => self::VISITOR],
+            'a visitor who wrote the header' => ['REMOTE_ADDR' => '81.2.69.142'],
+            'a private address' => ['HTTP_X_REAL_IP' => '10.0.0.9'],
+            'none' => ['HTTP_X_REAL_IP' => ''],
+        ] as $why => $server) {
+            $this->assertFalse(ClientAddress::realIpAlone($server + $alone), $why);
+        }
+    }
+
     // Public addresses throughout: a documentation range (192.0.2.0/24, 198.51.100.0/24) is a bogon,
     // which the resolver trusts as a private hop whatever the settings say.
     public function testCustomTrustsOnlyTheNamedProxies(): void

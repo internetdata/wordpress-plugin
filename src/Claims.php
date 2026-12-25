@@ -12,11 +12,21 @@ defined('ABSPATH') || exit;
 /**
  * The crawler agents each address was looked up with, kept beside the answers. Only a crawler's agent
  * rides a lookup, and one address is looked up with at most MAX_AGENTS of them while its answers are
- * cached; past that, a claim is judged spoofed where one of the address's earlier ones was.
+ * cached, an hour at least; past that, a claim is judged spoofed where one of the address's earlier ones was,
+ * or where it names a crawler that would come from a published address.
  */
 final class Claims
 {
     public const MAX_AGENTS = Core::MAX_AGENTS_PER_ADDRESS;
+
+    /** The SDK's core reads this much of an agent, and sends none that names its crawler only past it. */
+    private const AGENT_BYTES = 1024;
+
+    /** The crawlers whose owners publish every address they come from, as Pages::isSearchCrawler reads them. */
+    private const PUBLISHED = '/googlebot|bingbot|applebot|duckduckbot/i';
+
+    /** A link to a page about a crawler is no claim to be it: Microsoft's own AdIdxBot links to bingbot.htm. */
+    private const LINK = '~https?://[^\s;)]+~i';
 
     public function __construct(private readonly Store $store, private readonly int $ttl)
     {
@@ -40,6 +50,28 @@ final class Claims
         $tag = self::tag($agent);
         $sent = in_array($tag, $seen['agents'], true) || count($seen['agents']) < self::MAX_AGENTS;
         return [$sent, $seen['spoofed']];
+    }
+
+    /**
+     * Whether an address that nothing vouches for is reason enough to call this agent forged, where no lookup carried
+     * it: it hides its crawler's name, or names one that would come from a published address.
+     */
+    public static function doubted(string $agent): bool
+    {
+        return self::namesPublished($agent) || self::hidden($agent);
+    }
+
+    /** Whether a crawler is named only past what the core reads, so that the API would judge something else. */
+    public static function hidden(string $agent): bool
+    {
+        $head = substr($agent, 0, self::AGENT_BYTES);
+        return (self::namesCrawler($agent) && !self::namesCrawler($head))
+            || (self::namesPublished($agent) && !self::namesPublished($head));
+    }
+
+    private static function namesPublished(string $agent): bool
+    {
+        return preg_match(self::PUBLISHED, (string) preg_replace(self::LINK, '', $agent)) === 1;
     }
 
     /**

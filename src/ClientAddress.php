@@ -99,6 +99,21 @@ final class ClientAddress
     }
 
     /**
+     * Whether the site's own proxy names the visitor in X-Real-IP alone, read off a request that carries no
+     * X-Forwarded-For: a proxy that writes one writes it on every request. Such a proxy passes on the X-Forwarded-For a
+     * visitor wrote, and Auto reads that header first.
+     *
+     * @param array<string, string> $server
+     */
+    public static function realIpAlone(array $server): bool
+    {
+        $peer = Address::normalize($server['REMOTE_ADDR'] ?? '');
+        $named = Address::normalize($server[self::HEADERS['X-Real-IP']] ?? '');
+        return $peer !== null && Bogon::isBogon($peer) && $named !== null && !Bogon::isBogon($named)
+            && trim($server[self::HEADERS['X-Forwarded-For']] ?? '') === '' && self::cloudflareVisitor($server) === null;
+    }
+
+    /**
      * What a header says the visitor is, when the peer may say so; null when it may not or the header
      * names no address. X-Forwarded-For is read from the right, each hop the site trusts handing over
      * to the address it says it forwarded for: the first hop it does not trust is the visitor.
