@@ -48,6 +48,8 @@ final class ClaimsTest extends TestCase
         }
         $this->assertFalse(Claims::hidden('Googlebot/2.1'));
         $this->assertTrue(Claims::hidden('x-bot ' . str_repeat('x', 1100) . ' Googlebot/2.1'), 'behind another name');
+        $this->assertTrue(Claims::hidden('x-bot ' . str_repeat('x', 1100) . ' GPTBot/1.4'), 'whichever crawler it is');
+        $this->assertFalse(Claims::hidden('x-bot ' . str_repeat('x', 1100)));
     }
 
     /** The store calls WordPress, which this suite has not: reaching it for a private address is an error. */

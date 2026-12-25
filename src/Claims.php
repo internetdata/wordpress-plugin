@@ -61,11 +61,12 @@ final class Claims
         return self::namesPublished($agent) || self::hidden($agent);
     }
 
-    /** Whether a crawler is named only past what the core reads, so that the API would judge something else. */
+    /** Whether a crawler is named past what the core reads, so that the API would judge something else. */
     public static function hidden(string $agent): bool
     {
         $head = substr($agent, 0, self::AGENT_BYTES);
         return (self::namesCrawler($agent) && !self::namesCrawler($head))
+            || self::namesCrawler(substr($agent, self::AGENT_BYTES))
             || (self::namesPublished($agent) && !self::namesPublished($head));
     }
 

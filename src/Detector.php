@@ -148,7 +148,7 @@ final class Detector
     {
         if (!$this->agentRead) {
             $this->agentRead = true;
-            $agent = $this->settings->sendsUserAgent() ? (string) (Request::server()['HTTP_USER_AGENT'] ?? '') : '';
+            $agent = $this->settings->sendsUserAgent() ? Request::userAgent() : '';
             if ($agent === '' || !Claims::namesCrawler($agent)) {
                 return null;
             }
@@ -268,12 +268,10 @@ final class Detector
             $signals = array_values(array_diff($signals, ['spoofed']));
             $unsent = true;
         }
-        $matched = $this->matched($area, $signals, $result);
         // An address its bot's operator vouches for never inherits a verdict.
-        if ($unsent && $result->bot?->verified !== true
-            && ($this->spoofedBefore || ($this->doubted && self::doubtful($visit->ip, $result)))) {
-            $matched[] = 'spoofed';
-        }
+        $forged = $unsent && $result->bot?->verified !== true
+            && ($this->spoofedBefore || ($this->doubted && self::doubtful($visit->ip, $result)));
+        $matched = $this->matched($area, $signals, $result, $forged);
         $country = $result->location->country;
         if ($billing !== '' && $country !== '' && $billing !== $country) {
             $matched[] = 'billing';
@@ -289,17 +287,19 @@ final class Detector
      * The signals this answer matched in an area, `custom` when only a filtered rule did, or none.
      *
      * @param list<string> $signals
+     * @param bool $forged Whether the visitor's crawler is a forged one that no lookup carried, so the answer has no verdict.
      * @return list<string>
      */
-    private function matched(string $area, array $signals, Result $result): array
+    private function matched(string $area, array $signals, Result $result, bool $forged): array
     {
-        if ($signals === []) {
+        $named = $forged ? [...$signals, 'spoofed'] : $signals;
+        if ($named === []) {
             return [];
         }
         $minHits = (int) $this->settings->get('min_hits');
         $countries = $this->settings->countries();
         $mode = $this->settings->get('countries_mode');
-        $condition = Signals::condition($signals, $minHits, $result, $countries, $mode);
+        $condition = Signals::condition($named, $minHits, $result, $countries, $mode);
         /**
          * Filters the rule an area blocks on, in the PHP SDK's condition format.
          *
@@ -307,7 +307,7 @@ final class Detector
          * @param string $area
          * @param list<string> $signals
          */
-        $condition = apply_filters('internetdata_condition', $condition, $area, $signals);
+        $condition = apply_filters('internetdata_condition', $condition, $area, $named);
         if (!is_array($condition) || $condition === []) {
             return [];
         }
@@ -316,8 +316,13 @@ final class Detector
         } catch (InvalidArgumentException) {
             return [];
         }
-        $this->keep(fn () => $this->notePlanGaps($signals, $minHits, $result, $countries, $mode));
-        if (!Condition::matches($condition, $result)) {
+        if ($signals !== []) {
+            $this->keep(fn () => $this->notePlanGaps($signals, $minHits, $result, $countries, $mode));
+        }
+        // Only where the site's own rule still asks for it.
+        $spoofed = Signals::one('spoofed', $minHits);
+        $forged = $forged && ($condition === $spoofed || in_array($spoofed, $condition, true));
+        if (!$forged && !Condition::matches($condition, $result)) {
             return [];
         }
         $matched = [];
@@ -326,6 +331,9 @@ final class Detector
             if ($one !== null && Condition::matches([$one], $result)) {
                 $matched[] = $signal;
             }
+        }
+        if ($forged) {
+            $matched[] = 'spoofed';
         }
         return $matched === [] ? ['custom'] : $matched;
     }

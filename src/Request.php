@@ -16,7 +16,6 @@ final class Request
         'HTTP_TRUE_CLIENT_IP',
         'HTTP_CF_CONNECTING_IP',
         'HTTP_CF_CONNECTING_IPV6',
-        'HTTP_USER_AGENT',
         'REQUEST_URI',
     ];
 
@@ -30,6 +29,19 @@ final class Request
             }
         }
         return $out;
+    }
+
+    /**
+     * The visitor's User-Agent in printable ASCII, which every crawler's name is. sanitize_text_field empties one that
+     * holds a single invalid byte and drops what stands in angle brackets, so either hid a crawler's name.
+     */
+    public static function userAgent(): string
+    {
+        if (!isset($_SERVER['HTTP_USER_AGENT']) || !is_string($_SERVER['HTTP_USER_AGENT'])) {
+            return '';
+        }
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every byte but printable ASCII is replaced here.
+        return trim((string) preg_replace('/[^\x20-\x7E]/', '?', wp_unslash($_SERVER['HTTP_USER_AGENT'])));
     }
 
     /** The path and query asked for, as the browser sent it. */
