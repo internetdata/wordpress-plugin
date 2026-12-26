@@ -16,6 +16,7 @@ final class Request
         'HTTP_TRUE_CLIENT_IP',
         'HTTP_CF_CONNECTING_IP',
         'HTTP_CF_CONNECTING_IPV6',
+        'HTTP_USER_AGENT',
         'REQUEST_URI',
     ];
 
@@ -32,8 +33,9 @@ final class Request
     }
 
     /**
-     * The visitor's User-Agent in printable ASCII, which every crawler's name is. sanitize_text_field empties one that
-     * holds a single invalid byte and drops what stands in angle brackets, so either hid a crawler's name.
+     * The visitor's User-Agent in printable ASCII, which every crawler's name is. server() has it too, for a site's own
+     * filter, but sanitize_text_field empties one that holds a single invalid byte and drops what stands in angle
+     * brackets, so either hid a crawler's name.
      */
     public static function userAgent(): string
     {

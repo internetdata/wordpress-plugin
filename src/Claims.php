@@ -6,6 +6,7 @@ namespace InternetData\WordPress;
 
 use InternetData\WordPress\Vendor\InternetData\Bogon;
 use InternetData\WordPress\Vendor\InternetData\Middleware\Core;
+use InternetData\WordPress\Vendor\InternetData\Middleware\Crawlers;
 
 defined('ABSPATH') || exit;
 
@@ -61,13 +62,25 @@ final class Claims
         return self::namesPublished($agent) || self::hidden($agent);
     }
 
-    /** Whether a crawler is named past what the core reads, so that the API would judge something else. */
+    /**
+     * Whether a crawler is named past what the core reads, so that the API judges something else. A name that the cut
+     * falls inside of counts.
+     */
     public static function hidden(string $agent): bool
     {
-        $head = substr($agent, 0, self::AGENT_BYTES);
-        return (self::namesCrawler($agent) && !self::namesCrawler($head))
-            || self::namesCrawler(substr($agent, self::AGENT_BYTES))
-            || (self::namesPublished($agent) && !self::namesPublished($head));
+        $lower = strtolower($agent);
+        foreach (strlen($agent) > self::AGENT_BYTES ? Crawlers::TERMS : [] as $term) {
+            if (str_contains(substr($lower, self::AGENT_BYTES + 1 - strlen($term)), $term)) {
+                return true;
+            }
+        }
+        return self::namesPublished($agent) && !self::namesPublished(substr($agent, 0, self::AGENT_BYTES));
+    }
+
+    /** Whether the part the core reads names a crawler, without which it sends no agent. */
+    public static function sendable(string $agent): bool
+    {
+        return self::namesCrawler(substr($agent, 0, self::AGENT_BYTES));
     }
 
     private static function namesPublished(string $agent): bool

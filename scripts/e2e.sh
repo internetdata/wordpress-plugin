@@ -331,6 +331,11 @@ check "  ... nor do angle brackets" "$(visit 81.2.69.165 http://wp/ -A 'Mozilla/
 inject rule "add_filter('internetdata_condition', static fn () => [['isVpn' => true]]);"
 check "  ... where a site's own rule without forged crawlers has the last word" "$(visit 81.2.69.166 http://wp/ -A "$padded")" "^HTTP/1.1 200"
 eject rule
+inject rule-list "add_filter('internetdata_condition', static fn () => [['userAgent' => ['verdict' => ['spoofed']]]]);"
+check "  ... and one that asks for them its own way does too" "$(visit 81.2.69.167 http://wp/ -A "$padded")" "^HTTP/1.1 403"
+eject rule-list
+check "  ... a name past the cut taking no verdict away from the one before it" \
+    "$(visit "$YANDEXBOT" http://wp/ -A "Googlebot/2.1 $(printf 'x%.0s' {1..1100}) bot")" "^HTTP/1.1 403"
 for i in a b c d e; do
     codes="$(visit 81.2.69.162 http://wp/ -A "${i}-monitor-bot" -o /dev/null -w '%{http_code}')"
 done
@@ -453,6 +458,11 @@ check_not "  ... which settles Cloudflare's header too, though it names whom the
     "$(visit "$CLEAN" -b /tmp/inetd-admin -H "CF-Connecting-IP: ${TOR}" -H "X-Real-IP: ${CLEAN}" 'http://wp/wp-admin/index.php')" \
     "Your request carried CF-Connecting-IP"
 eject own
+inject own-agent "add_filter('internetdata_client_ip', static fn (\$ip, array \$server) => str_contains(\$server['HTTP_USER_AGENT'], 'ByAgent') ? '${TOR}' : \$ip, 10, 2);"
+settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block)}"
+check "a site's own filter is given the visitor's user agent too" \
+    "$(visit "$CLEAN" http://wp/wp-login.php -d 'log=x&pwd=y' -A 'ByAgent/1.0')" "$MESSAGE"
+eject own-agent
 settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block)}"
 out="$(docker exec "${run}-cli" curl -sS -i -H "X-Forwarded-For: ${TOR}, ${CLEAN}" http://wp/wp-login.php -d 'log=x&pwd=y')"
 check_not "X-Forwarded-For is read from the right" "$out" "$MESSAGE"

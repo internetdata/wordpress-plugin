@@ -50,6 +50,13 @@ final class ClaimsTest extends TestCase
         $this->assertTrue(Claims::hidden('x-bot ' . str_repeat('x', 1100) . ' Googlebot/2.1'), 'behind another name');
         $this->assertTrue(Claims::hidden('x-bot ' . str_repeat('x', 1100) . ' GPTBot/1.4'), 'whichever crawler it is');
         $this->assertFalse(Claims::hidden('x-bot ' . str_repeat('x', 1100)));
+        foreach ([['GPTBot', 5], ['+http://x', 1]] as [$name, $before]) {
+            $cut = 'x-bot ' . str_repeat('x', 1024 - 6 - $before) . $name;
+            $this->assertTrue(Claims::hidden($cut), "the cut falls inside of {$name}");
+        }
+        $this->assertFalse(Claims::hidden('x-bot ' . str_repeat('x', 1015 - 6) . 'robot/1.0 (' . str_repeat('y', 200) . ')'));
+        $this->assertTrue(Claims::sendable('Googlebot/2.1 ' . str_repeat('x', 1100) . ' bot'), 'its start has a verdict of its own');
+        $this->assertFalse(Claims::sendable(str_repeat('x', 1100) . ' Googlebot/2.1'));
     }
 
     /** The store calls WordPress, which this suite has not: reaching it for a private address is an error. */
