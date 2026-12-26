@@ -337,6 +337,13 @@ eject rule-list
 inject rule-agent "add_filter('internetdata_condition', static fn () => [['userAgent' => ['agent' => 'Googlebot', 'verdict' => 'spoofed']]]);"
 check "  ... or by the crawler's name" "$(visit 81.2.69.168 http://wp/ -A "x-bot ${padded}")" "^HTTP/1.1 403"
 eject rule-agent
+inject rule-other "add_filter('internetdata_condition', static fn () => [['userAgent' => ['agent' => 'GPTBot', 'verdict' => 'spoofed']]]);"
+codes=""
+for i in 1 2 3 4 5; do
+    codes+="$(visit 81.2.69.172 http://wp/ -A "GPTBot/1.${i}" -o /dev/null -w '%{http_code}')"
+done
+check "  ... whichever crawler that is, a fifth that no lookup carried included" "$codes" "^(403){5}$"
+eject rule-other
 settings "{\"signals\":[\"spoofed\"],\"areas\":$(areas login block)}"
 check "  ... a name past the cut taking no verdict away from the one before it" \
     "$(visit "$YANDEXBOT" http://wp/wp-login.php -d 'log=x&pwd=y' -A "Googlebot/2.1 $(printf 'x%.0s' {1..1100}) bot")" "posing as a crawler"
@@ -457,6 +464,9 @@ check "a proxy that sets X-Real-IP alone is named on the dashboard, since a visi
     "$(real_ip http://wp/wp-admin/index.php)" "InternetData: ${alone}"
 check "  ... and in the settings" "$(real_ip 'http://wp/wp-admin/options-general.php?page=internetdata')" "$alone"
 check_not "  ... but not one that sets both" "$(real_ip -H "X-Forwarded-For: ${CLEAN}" http://wp/wp-admin/index.php)" "$alone"
+settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block),\"proxy\":\"custom\",\"proxy_header\":\"X-Forwarded-For\",\"proxy_trusted\":\"\"}"
+check "  ... still, where the other header is chosen by hand" "$(real_ip http://wp/wp-admin/index.php)" "InternetData: ${alone}"
+settings "{\"signals\":[\"tor\"],\"areas\":$(areas login block)}"
 inject own "add_filter('internetdata_client_ip', static fn (\$ip, array \$server) => \$server['HTTP_X_REAL_IP'] ?? \$ip, 10, 2);"
 check_not "  ... nor where the site's own filter reads the address" "$(real_ip http://wp/wp-admin/index.php)" "$alone"
 check_not "  ... which settles Cloudflare's header too, though it names whom the settings do" \

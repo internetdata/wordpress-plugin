@@ -433,8 +433,10 @@ final class Page
      */
     private function realIpAlone(array $server): bool
     {
-        return $this->plugin->settings->get('proxy') === ClientAddress::AUTO && ClientAddress::realIpAlone($server)
-            && !$this->plugin->detector->addressFiltered();
+        $settings = $this->plugin->settings;
+        $readsForwarded = $settings->get('proxy') === ClientAddress::AUTO
+            || ($settings->get('proxy') === ClientAddress::CUSTOM && $settings->get('proxy_header') === 'X-Forwarded-For');
+        return $readsForwarded && ClientAddress::realIpAlone($server) && !$this->plugin->detector->addressFiltered();
     }
 
     private function realIpWarning(): string

@@ -83,16 +83,32 @@ final class Claims
         return self::namesCrawler(substr($agent, 0, self::AGENT_BYTES));
     }
 
-    /** Which of the published crawlers an agent says it is, by the name the API has for it bar its case. */
-    public static function published(string $agent): ?string
+    /**
+     * The crawler an agent says it is, by the name the API has for it bar its case: a published one wherever it stands,
+     * else the first word that names one, past the part the core reads where it hides there.
+     */
+    public static function named(string $agent): ?string
     {
-        preg_match(self::PUBLISHED, (string) preg_replace(self::BINGBOT_PAGE, '', $agent), $name);
-        return $name[0] ?? null;
+        if (preg_match(self::PUBLISHED, self::withoutBingbotPage($agent), $published) === 1) {
+            return $published[0];
+        }
+        $from = self::hidden($agent) ? substr($agent, self::AGENT_BYTES) : $agent;
+        foreach (preg_split('/[^a-z0-9-]+/i', $from, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $word) {
+            if (self::namesCrawler($word)) {
+                return $word;
+            }
+        }
+        return null;
     }
 
     private static function namesPublished(string $agent): bool
     {
-        return self::published($agent) !== null;
+        return preg_match(self::PUBLISHED, self::withoutBingbotPage($agent)) === 1;
+    }
+
+    private static function withoutBingbotPage(string $agent): string
+    {
+        return (string) preg_replace(self::BINGBOT_PAGE, '', $agent);
     }
 
     /**

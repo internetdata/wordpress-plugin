@@ -200,9 +200,9 @@ $full = ['ip' => $ip, 'is_bogon' => false] + $paid + $free + $paidDetails + $det
 // A paid answer adds a verdict on the User-Agent sent with it: Googlebot is borne
 // out only on Google's crawler address.
 if ($agent !== '') {
-    $crawler = str_contains($agent, 'Googlebot');
+    $crawler = str_contains($agent, 'Googlebot') || str_contains($agent, 'GPTBot');
     $full['user_agent'] = [
-        'agent' => $crawler ? 'Googlebot' : 'Unknown',
+        'agent' => $crawler ? (str_contains($agent, 'Googlebot') ? 'Googlebot' : 'GPTBot') : 'Unknown',
         'kind' => $crawler ? 'bot' : 'unknown',
         'verdict' => $crawler ? ($ip === '66.249.66.1' ? 'verified' : 'spoofed') : 'not_bot',
     ];
