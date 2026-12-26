@@ -2,6 +2,15 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.14 - 2026-12-26
+
+### Fixes
+
+- With Forged crawlers on, refuse a crawler's name that starts before the 1,024th character of a user agent and ends after it ([`c5fd70d`](https://github.com/internetdata/wordpress-plugin/commit/c5fd70d4eb9caf23083fcd51e47a6135bd416413))
+- Refuse a client that opens with Googlebot's name and gives another after 1,024 other characters, from another operator's crawler too ([`c5fd70d`](https://github.com/internetdata/wordpress-plugin/commit/c5fd70d4eb9caf23083fcd51e47a6135bd416413))
+- Refuse forged crawlers by your own `internetdata_condition` rule whatever form it takes, a list or a crawler's name included ([`c5fd70d`](https://github.com/internetdata/wordpress-plugin/commit/c5fd70d4eb9caf23083fcd51e47a6135bd416413)), ([`6c41bd2`](https://github.com/internetdata/wordpress-plugin/commit/6c41bd213feb9f1d3df43abf740bbb4b69e7f325))
+- Give your `internetdata_client_ip` filter the visitor's user agent again, which 1.5.13 left out ([`c5fd70d`](https://github.com/internetdata/wordpress-plugin/commit/c5fd70d4eb9caf23083fcd51e47a6135bd416413))
+
 ## 1.5.13 - 2026-12-25
 
 ### Fixes
