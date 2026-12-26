@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.15 - 2026-12-26
+
+### Fixes
+
+- Take the PHP SDK 3.9.0, which keeps the API key out of dumps and errors ([`3bb2983`](https://github.com/internetdata/wordpress-plugin/commit/3bb298397c83a6e7fc28523372fcbe7fea9c95c6))
+
 ## 1.5.14 - 2026-12-26
 
 ### Fixes
