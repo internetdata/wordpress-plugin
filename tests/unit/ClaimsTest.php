@@ -61,6 +61,13 @@ final class ClaimsTest extends TestCase
         $this->assertSame('GPTBot', Claims::named('Mozilla/5.0 (compatible; GPTBot/1.4; +https://openai.com/gptbot)'));
         $this->assertSame('ClaudeBot', Claims::named('x-bot ' . str_repeat('x', 1100) . ' ClaudeBot/1.0'), 'past the cut');
         $this->assertNull(Claims::named('Mozilla/5.0 Firefox/145.0'));
+        foreach ([2, 4] as $before) {
+            $cut = 'x-bot ' . str_repeat('x', 1024 - 7 - $before) . ' GPTBot/1.0';
+            $this->assertSame('GPTBot', Claims::named($cut), "the cut {$before} characters into the name");
+        }
+        $this->assertSame('Yeti', Claims::named('Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/robots.html)'));
+        $this->assertSame('ClaudeBot', Claims::named('ClaudeBot/1.5 ' . str_repeat('x', 1100) . ' bot +http://x.com'));
+        $this->assertNull(Claims::named('Mozilla/5.0 (compatible; bot; +http://example.com/robots.html)'));
     }
 
     /** The store calls WordPress, which this suite has not: reaching it for a private address is an error. */

@@ -29,6 +29,9 @@ final class Claims
     /** Microsoft's own AdIdxBot links to this page and is no Bingbot. Any other link is read, or a name could hide in one. */
     private const BINGBOT_PAGE = '~https?://www\.bing\.com/bingbot\.htm(?![\w/])~i';
 
+    /** Words the SDK takes for a crawler's that name none. */
+    private const NO_NAME = '/^(ro)?bots?$|^crawl(er|ers|ing)?$|^spiders?$/i';
+
     public function __construct(private readonly Store $store, private readonly int $ttl)
     {
     }
@@ -85,17 +88,36 @@ final class Claims
 
     /**
      * The crawler an agent says it is, by the name the API has for it bar its case: a published one wherever it stands,
-     * else the first word that names one, past the part the core reads where it hides there.
+     * else the one it hides past the part the core reads, else the first it names. Null where all it has is a word such
+     * as `bot`, or a link.
      */
     public static function named(string $agent): ?string
     {
         if (preg_match(self::PUBLISHED, self::withoutBingbotPage($agent), $published) === 1) {
             return $published[0];
         }
-        $from = self::hidden($agent) ? substr($agent, self::AGENT_BYTES) : $agent;
-        foreach (preg_split('/[^a-z0-9-]+/i', $from, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $word) {
-            if (self::namesCrawler($word)) {
-                return $word;
+        if (self::hidden($agent)) {
+            // From the start of the word that the cut falls inside of.
+            preg_match('/[a-z0-9._!-]*$/iD', substr($agent, 0, self::AGENT_BYTES), $cut);
+            $hidden = self::nameIn(substr($agent, self::AGENT_BYTES - strlen($cut[0])));
+            if ($hidden !== null) {
+                return $hidden;
+            }
+        }
+        return self::nameIn($agent);
+    }
+
+    private static function nameIn(string $text): ?string
+    {
+        $text = (string) preg_replace('~\bhttps?://[^\s;,()]*~i', ' ', $text);
+        // A crawler writes its name as `Name/1.0`, and the SDK knows some by the slash too.
+        preg_match_all('~[a-z0-9][a-z0-9._!-]*(?=/)~i', $text, $products);
+        preg_match_all('~[a-z0-9][a-z0-9._!-]*~i', $text, $words);
+        $candidates = [...array_map(static fn (string $name): string => $name . '/', $products[0]), ...$words[0]];
+        foreach ($candidates as $candidate) {
+            $name = rtrim($candidate, '/.');
+            if (self::namesCrawler($candidate) && preg_match(self::NO_NAME, $name) !== 1) {
+                return $name;
             }
         }
         return null;
