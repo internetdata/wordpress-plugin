@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.16 - 2026-12-26
+
+### Fixes
+
+- Refuse a forged crawler by your own `internetdata_condition` rule on its name whichever crawler it is, `GPTBot` say, and not the search engines' alone ([`3968759`](https://github.com/internetdata/wordpress-plugin/commit/3968759e81d3111864681c3ee628f7be6a3c35c0)), ([`82aa68e`](https://github.com/internetdata/wordpress-plugin/commit/82aa68e56e816dff2b2327d9722365409c3b2d0c))
+- Behind a proxy that sets only `X-Real-IP`, go on saying so where `X-Forwarded-For` is chosen by hand, since a visitor can write that header ([`3968759`](https://github.com/internetdata/wordpress-plugin/commit/3968759e81d3111864681c3ee628f7be6a3c35c0))
+
 ## 1.5.15 - 2026-12-26
 
 ### Fixes
