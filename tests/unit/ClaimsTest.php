@@ -57,6 +57,8 @@ final class ClaimsTest extends TestCase
         $this->assertFalse(Claims::hidden('x-bot ' . str_repeat('x', 1015 - 6) . 'robot/1.0 (' . str_repeat('y', 200) . ')'));
         $this->assertTrue(Claims::sendable('Googlebot/2.1 ' . str_repeat('x', 1100) . ' bot'), 'its start has a verdict of its own');
         $this->assertFalse(Claims::sendable(str_repeat('x', 1100) . ' Googlebot/2.1'));
+        $this->assertSame('googlebot', Claims::published('x-bot ' . str_repeat('x', 1100) . ' googlebot/2.1'));
+        $this->assertNull(Claims::published('GPTBot/1.4'));
     }
 
     /** The store calls WordPress, which this suite has not: reaching it for a private address is an error. */

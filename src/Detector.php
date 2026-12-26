@@ -44,6 +44,8 @@ final class Detector
     private bool $pastBound = false;
     private bool $spoofedBefore = false;
     private bool $doubted = false;
+    /** The published crawler the agent says it is, wherever in it that stands. */
+    private ?string $published = null;
     /** Whether the agent names a crawler past the part of it that a lookup carries. */
     private bool $hidden = false;
     /** Whether the SDK's core kept the crawler's agent off a lookup that was to carry it. */
@@ -168,6 +170,7 @@ final class Detector
             }
             $this->hidden = Claims::hidden($agent);
             $this->doubted = Claims::doubted($agent);
+            $this->published = Claims::published($agent);
             $this->agent = $sent ? $agent : null;
             $this->pastBound = !$sent;
         }
@@ -284,7 +287,7 @@ final class Detector
             && ($this->spoofedBefore || ($this->doubted && self::doubtful($visit->ip, $result)))) {
             // Judged as if the API had said so, by whatever rule the site has.
             $said = $result->userAgent;
-            $verdict = new UserAgentVerdict($said->agent ?? 'Unknown', $said->kind ?? 'bot', 'spoofed');
+            $verdict = new UserAgentVerdict($this->published ?? $said->agent ?? 'Unknown', $said->kind ?? 'bot', 'spoofed');
             $answer = new Result(...['userAgent' => $verdict] + get_object_vars($result));
             $signals[] = 'spoofed';
         }

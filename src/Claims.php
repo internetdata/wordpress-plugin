@@ -83,9 +83,16 @@ final class Claims
         return self::namesCrawler(substr($agent, 0, self::AGENT_BYTES));
     }
 
+    /** Which of the published crawlers an agent says it is, by the name the API has for it bar its case. */
+    public static function published(string $agent): ?string
+    {
+        preg_match(self::PUBLISHED, (string) preg_replace(self::BINGBOT_PAGE, '', $agent), $name);
+        return $name[0] ?? null;
+    }
+
     private static function namesPublished(string $agent): bool
     {
-        return preg_match(self::PUBLISHED, (string) preg_replace(self::BINGBOT_PAGE, '', $agent)) === 1;
+        return self::published($agent) !== null;
     }
 
     /**
