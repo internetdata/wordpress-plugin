@@ -4,7 +4,7 @@ Tags: block countries, geo redirect, geolocation, vpn, woocommerce
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.5.16
+Stable tag: 1.5.17
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -115,6 +115,9 @@ It sends visitors' IP addresses to InternetData for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.5.17 =
+* Four more crawlers are recognized by name.
 
 = 1.5.16 =
 * If your own code refuses a forged crawler by its name, it now catches any crawler, such as GPTBot. Past the first four from an address, only the search engines' names were known.

@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.17 - 2026-12-27
+
+### Fixes
+
+- Take the PHP SDK 3.9.1, which recognizes four more crawlers ([`4cd4ef4`](https://github.com/internetdata/wordpress-plugin/commit/4cd4ef45c74884e906c10a2a6dadc27f8257545b))
+
 ## 1.5.16 - 2026-12-26
 
 ### Fixes
