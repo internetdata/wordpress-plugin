@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.20 - 2026-12-28
+
+### Fixes
+
+- Name `archive.org_bot` with a dot in front of it too, and `GPTBot` in `GPTBot.x_bot`. A rule on either name missed a forged copy written that way ([`d7c0a59`](https://github.com/internetdata/wordpress-plugin/commit/d7c0a598298c6b3c08ab828143d07b2154d8b866), [`43327c9`](https://github.com/internetdata/wordpress-plugin/commit/43327c9d3b754f3e0dbd410b03d633c481a09391))
+- Name SpecificFeeds without the link after it, and wherever it stands in the user agent ([`d7c0a59`](https://github.com/internetdata/wordpress-plugin/commit/d7c0a598298c6b3c08ab828143d07b2154d8b866), [`43327c9`](https://github.com/internetdata/wordpress-plugin/commit/43327c9d3b754f3e0dbd410b03d633c481a09391))
+
 ## 1.5.19 - 2026-12-28
 
 ### Fixes
