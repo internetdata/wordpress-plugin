@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.18 - 2026-12-28
+
+### Fixes
+
+- Read a crawler's name rightly in four more spellings when a rule of your own, on `internetdata_condition`, names one: `GPTBot!`, `GPTBot_1.4` and `GPTBot.1.4`, a name in front of another that has a slash, and a name or a link where a very long user agent is cut ([`8071260`](https://github.com/internetdata/wordpress-plugin/commit/807126035da0bf363c1ee9fb8f4cc0fcf9bc07f3))
+
 ## 1.5.17 - 2026-12-27
 
 ### Fixes
