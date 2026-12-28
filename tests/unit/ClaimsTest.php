@@ -81,6 +81,9 @@ final class ClaimsTest extends TestCase
         }
         $this->assertSame('Y!J-BRW', Claims::named('Y!J-BRW/1.0 (https://support.yahoo-net.jp/x)'));
         $this->assertSame('archive.org_bot', Claims::named('Mozilla/5.0 (compatible; archive.org_bot +http://archive.org/details/archive.org_bot)'));
+        $this->assertSame('archive.org_bot', Claims::named('Mozilla/5.0 (compatible;.archive.org_bot)'));
+        $this->assertSame('archive.org_bot', Claims::named('see...archive.org_bot/1.0'));
+        $this->assertSame('SpecificFeeds', Claims::named('SpecificFeeds- http://www.specificfeeds.com'));
     }
 
     /** The store calls WordPress, which this suite has not: reaching it for a private address is an error. */

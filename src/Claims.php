@@ -114,11 +114,11 @@ final class Claims
         $more = array_filter(Crawlers::TERMS, static fn (string $term): bool => preg_match('~^[a-z].*[^a-z0-9/-]~', $term) === 1);
         $more = implode('|', array_map(static fn (string $term): string => preg_quote($term, '~'), $more));
         // Each run of letters is read once: a visitor writes the agent, and can make it as long as the server takes.
-        $word = "(?<![a-z0-9.-])(?:[a-z0-9-]++\\.)++[a-z]++_bot[a-z0-9-]*|[a-z0-9-]*(?:{$more})[a-z0-9-]*|[a-z0-9-]++";
-        // With the slash after it, which the SDK knows some by, as Yeti is.
+        $word = "(?<![a-z0-9-])(?<![a-z0-9-]\\.)(?:[a-z0-9-]++\\.)++[a-z]++_bot[a-z0-9-]*|[a-z0-9-]*(?:{$more})[a-z0-9-]*|[a-z0-9-]++";
+        // With the slash after it, which the SDK knows some by, as Yeti is, or the link, as SpecificFeeds is.
         preg_match_all("~(?:{$word})/?~i", $text, $words, PREG_OFFSET_CAPTURE);
         foreach ($words[0] as [$word, $at]) {
-            $name = trim((string) preg_replace('~^compatible[:;] ~i', '', $word), '/-');
+            $name = trim((string) preg_replace('~^compatible[:;] |- https?://.*$~i', '', $word), '/-');
             if (self::namesCrawlerPast($word, $from - $at) && preg_match(self::NO_NAME, $name) !== 1) {
                 return $name;
             }
