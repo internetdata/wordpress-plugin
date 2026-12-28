@@ -98,7 +98,8 @@ final class Claims
         }
         // Blanked before the cut, or one that spans it would lose its start and read as words.
         $unlinked = (string) preg_replace_callback(
-            '~(?:\bhttps?://|\bwww\.)[^\s;,()]*~i',
+            // The scheme stays: the SDK knows SpecificFeeds by it.
+            '~(?:\bhttps?://\K|\bwww\.)[^\s;,()]*~i',
             static fn (array $link): string => str_repeat(' ', strlen($link[0])),
             $agent,
         );
@@ -110,11 +111,11 @@ final class Claims
     /** The first name of a crawler in `$text` that ends past its first `$from` bytes. */
     private static function nameIn(string $text, int $from = 0): ?string
     {
-        // A name is letters, digits and dashes, bar one such as archive.org_bot and those the SDK knows by more.
+        // A name is letters, digits and dashes, bar archive.org_bot and those the SDK knows by more.
         $more = array_filter(Crawlers::TERMS, static fn (string $term): bool => preg_match('~^[a-z].*[^a-z0-9/-]~', $term) === 1);
         $more = implode('|', array_map(static fn (string $term): string => preg_quote($term, '~'), $more));
         // Each run of letters is read once: a visitor writes the agent, and can make it as long as the server takes.
-        $word = "(?<![a-z0-9-])(?<![a-z0-9-]\\.)(?:[a-z0-9-]++\\.)++[a-z]++_bot[a-z0-9-]*|[a-z0-9-]*(?:{$more})[a-z0-9-]*|[a-z0-9-]++";
+        $word = "[a-z0-9-]*(?:{$more}|archive\\.org_bot)[a-z0-9-]*|[a-z0-9-]++";
         // With the slash after it, which the SDK knows some by, as Yeti is, or the link, as SpecificFeeds is.
         preg_match_all("~(?:{$word})/?~i", $text, $words, PREG_OFFSET_CAPTURE);
         foreach ($words[0] as [$word, $at]) {
