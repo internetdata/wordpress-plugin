@@ -88,39 +88,55 @@ final class Claims
 
     /**
      * The crawler an agent says it is, by the name the API has for it bar its case: a published one wherever it stands,
-     * else the one it hides past the part the core reads, else the first it names. Null where all it has is a word such
-     * as `bot`, or a link.
+     * else the first it hides past the part the core reads, else the first it names. A name in a link counts where there
+     * is no other. Null where all it has is a word such as `bot`.
      */
     public static function named(string $agent): ?string
     {
         if (preg_match(self::PUBLISHED, self::withoutBingbotPage($agent), $published) === 1) {
             return $published[0];
         }
-        if (self::hidden($agent)) {
-            // From the start of the word that the cut falls inside of.
-            preg_match('/[a-z0-9._!-]*$/iD', substr($agent, 0, self::AGENT_BYTES), $cut);
-            $hidden = self::nameIn(substr($agent, self::AGENT_BYTES - strlen($cut[0])));
-            if ($hidden !== null) {
-                return $hidden;
-            }
-        }
-        return self::nameIn($agent);
+        // Blanked before the cut, or one that spans it would lose its start and read as words.
+        $unlinked = (string) preg_replace_callback(
+            '~(?:\bhttps?://|\bwww\.)[^\s;,()]*~i',
+            static fn (array $link): string => str_repeat(' ', strlen($link[0])),
+            $agent,
+        );
+        return (self::hidden($agent) ? self::nameIn($unlinked, self::AGENT_BYTES) : null)
+            ?? self::nameIn($unlinked)
+            ?? self::nameIn($agent);
     }
 
-    private static function nameIn(string $text): ?string
+    /** The first name of a crawler in `$text` that ends past its first `$from` bytes. */
+    private static function nameIn(string $text, int $from = 0): ?string
     {
-        $text = (string) preg_replace('~\bhttps?://[^\s;,()]*~i', ' ', $text);
-        // A crawler writes its name as `Name/1.0`, and the SDK knows some by the slash too.
-        preg_match_all('~[a-z0-9][a-z0-9._!-]*(?=/)~i', $text, $products);
-        preg_match_all('~[a-z0-9][a-z0-9._!-]*~i', $text, $words);
-        $candidates = [...array_map(static fn (string $name): string => $name . '/', $products[0]), ...$words[0]];
-        foreach ($candidates as $candidate) {
-            $name = rtrim($candidate, '/.');
-            if (self::namesCrawler($candidate) && preg_match(self::NO_NAME, $name) !== 1) {
+        // A name is letters, digits and dashes, bar one such as archive.org_bot and those the SDK knows by more.
+        $more = array_filter(Crawlers::TERMS, static fn (string $term): bool => preg_match('~^[a-z].*[^a-z0-9/-]~', $term) === 1);
+        $more = implode('|', array_map(static fn (string $term): string => preg_quote($term, '~'), $more));
+        // Each run of letters is read once: a visitor writes the agent, and can make it as long as the server takes.
+        $word = "(?<![a-z0-9.-])(?:[a-z0-9-]++\\.)++[a-z]++_bot[a-z0-9-]*|[a-z0-9-]*(?:{$more})[a-z0-9-]*|[a-z0-9-]++";
+        // With the slash after it, which the SDK knows some by, as Yeti is.
+        preg_match_all("~(?:{$word})/?~i", $text, $words, PREG_OFFSET_CAPTURE);
+        foreach ($words[0] as [$word, $at]) {
+            $name = trim((string) preg_replace('~^compatible[:;] ~i', '', $word), '/-');
+            if (self::namesCrawlerPast($word, $from - $at) && preg_match(self::NO_NAME, $name) !== 1) {
                 return $name;
             }
         }
         return null;
+    }
+
+    /** Whether a crawler's name in `$word` ends past its first `$from` bytes. */
+    private static function namesCrawlerPast(string $word, int $from): bool
+    {
+        $lower = strtolower($word);
+        foreach (Crawlers::TERMS as $term) {
+            $at = strrpos($lower, $term);
+            if ($at !== false && $at + strlen($term) > $from) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static function namesPublished(string $agent): bool

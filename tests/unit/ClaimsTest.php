@@ -67,7 +67,20 @@ final class ClaimsTest extends TestCase
         }
         $this->assertSame('Yeti', Claims::named('Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/robots.html)'));
         $this->assertSame('ClaudeBot', Claims::named('ClaudeBot/1.5 ' . str_repeat('x', 1100) . ' bot +http://x.com'));
-        $this->assertNull(Claims::named('Mozilla/5.0 (compatible; bot; +http://example.com/robots.html)'));
+        foreach (['http://example.com', 'www.example.com', 'example.com'] as $host) {
+            $this->assertNull(Claims::named("Mozilla/5.0 (compatible; bot; +{$host}/robots.html)"), $host);
+        }
+        for ($pad = 960; $pad < 1024; $pad++) {
+            $link = 'ClaudeBot/1.5 ' . str_repeat('x', $pad - 14) . ' (+https://example.com/bot-info/robots.html)';
+            $this->assertSame('ClaudeBot', Claims::named($link), "a link cut in two {$pad} characters in");
+        }
+        $ends = str_repeat('x', 1024 - 6) . ' x-bot/1.0 GPTBot/1.0';
+        $this->assertSame('GPTBot', Claims::named($ends), 'another name ends at the cut');
+        foreach (['GPTBot!/1.4', 'GPTBot_1.4', 'GPTBot.1.4', 'Mozilla/5.0 (compatible; GPTBot; x-bot/1.0)', '+https://x.example/GPTBot/1.4'] as $agent) {
+            $this->assertSame('GPTBot', Claims::named($agent), $agent);
+        }
+        $this->assertSame('Y!J-BRW', Claims::named('Y!J-BRW/1.0 (https://support.yahoo-net.jp/x)'));
+        $this->assertSame('archive.org_bot', Claims::named('Mozilla/5.0 (compatible; archive.org_bot +http://archive.org/details/archive.org_bot)'));
     }
 
     /** The store calls WordPress, which this suite has not: reaching it for a private address is an error. */
