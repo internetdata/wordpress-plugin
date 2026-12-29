@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.6.1 - 2026-12-29
+
+### Fixes
+
+- Answer a buyer's PayPal request where another plugin holds an output buffer that can't be closed. Since 1.6.0 such a request never ended, in WPForms and Formidable Forms ([`198e7e3`](https://github.com/internetdata/wordpress-plugin/commit/198e7e350584e21947492855b950f7b3976315f3))
+- Leave administrators alone in Formidable Forms. Its free edition gives nobody the permission that 1.6.0 went by, so an administrator could be refused on their own site ([`198e7e3`](https://github.com/internetdata/wordpress-plugin/commit/198e7e350584e21947492855b950f7b3976315f3), [`ecb4be6`](https://github.com/internetdata/wordpress-plugin/commit/ecb4be6b8d6b570be8e04af5bd1c1be9c0686765))
+
 ## 1.6.0 - 2026-12-29
 
 ### Features

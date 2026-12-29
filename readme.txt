@@ -4,7 +4,7 @@ Tags: block countries, geo redirect, geolocation, vpn, woocommerce
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -115,6 +115,10 @@ It sends visitors' IP addresses to InternetData for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.6.1 =
+* A buyer's PayPal request is answered where another plugin holds an output buffer that can't be closed. Since 1.6.0 such a request never ended.
+* Administrators are left alone in the free edition of Formidable Forms.
 
 = 1.6.0 =
 * A form that takes PayPal, in WPForms or Formidable Forms, checks the buyer when they press the button. Until now somebody you block could approve a subscription, be billed for it, and only then be refused.
