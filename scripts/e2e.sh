@@ -550,7 +550,7 @@ out="$(docker exec "${run}-cli" sh -c "HTTP_X_FORWARDED_FOR=${TOR} REMOTE_ADDR=1
 check "  ... and WPForms then shows the form's error" "$out" '"7":\{"header":".*'"$MESSAGE"
 # paypal <address> <request> <the field that names the form>: what a form's PayPal button sends before the form itself.
 function paypal() {
-    visit "$1" "http://wp/wp-admin/admin-ajax.php?action=$2" -d "$3"
+    visit "$1" "http://wp/wp-admin/admin-ajax.php?action=$2" -d "$3" "${@:4}"
 }
 wpf="$(wp post create --post_type=wpforms --post_status=publish --post_title=Subscribe \
     --post_content='{"settings":{"form_title":"Subscribe"}}' --porcelain)"
@@ -682,6 +682,10 @@ inject subscription-flush "add_action('init', static fn () => remove_action('shu
 paypal "$CLEAN" frm_paypal_create_subscription "form_id=${frm_form}" > /dev/null
 check_not "  ... nor does a site that takes WordPress's own flush away" "$(formidable "$TOR" -d paypal_subscription_id=I-PASSED -d "item_meta[${frm_field}]=Another buyer")" "${MESSAGE}"
 eject subscription-flush
+inject subscription-stuck "add_action('wp_ajax_nopriv_frm_paypal_create_subscription', static fn () => ob_start(null, 0, 0), 4);"
+check "a buffer that refuses to end leaves the buyer PayPal's answer, and no request running" "$(paypal "$CLEAN" frm_paypal_create_subscription "form_id=${frm_form}" --max-time 10)" '"subscriptionID":"I-PASSED"'
+eject subscription-stuck
+check_not "an administrator is no visitor of Formidable's form" "$(formidable "$TOR" -b /tmp/inetd-admin -d "item_meta[${frm_field}]=Staff")" "${MESSAGE}"
 inject subscription-store "add_filter('pre_set_transient_internetdata_subscription_' . md5('formidable/${frm_form}/I-PASSED'), ${fault});"
 check "a cache that fails leaves the buyer PayPal's answer" "$(paypal "$CLEAN" frm_paypal_create_subscription "form_id=${frm_form}")" '"subscriptionID":"I-PASSED"\}\}$'
 eject subscription-store
