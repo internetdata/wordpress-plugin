@@ -556,26 +556,26 @@ wpf="$(wp post create --post_type=wpforms --post_status=publish --post_title=Sub
     --post_content='{"settings":{"form_title":"Subscribe"}}' --porcelain)"
 for step in create_order create_subscription subscription_processor_create ; do
     step="wpforms_paypal_commerce_${step}"
-    check "WPForms refuses a VPN visitor before PayPal is asked: ${step}" "$(paypal "$VPN" "$step" "wpforms[id]=${wpf}")" '"success":false,"data":".*'"$MESSAGE"
+    check "WPForms refuses a Tor visitor before PayPal is asked: ${step}" "$(paypal "$TOR" "$step" "wpforms[id]=${wpf}")" '"success":false,"data":".*'"$MESSAGE"
     check "  ... and answers a clean one itself" "$(paypal "$CLEAN" "$step" "wpforms[id]=${wpf}")" 'You are not allowed to perform this action'
 done
 check "  ... logging the form by its name" "$(wp db query "SELECT detail FROM $(wp db prefix)internetdata_activity WHERE area = 'forms' ORDER BY id DESC LIMIT 1" --skip-column-names)" '^Subscribe$'
 # PayPal bills a subscription once it's approved, so a buyer who passed keeps their entry from any network. WPForms and
 # Formidable are stood in for where they would ask PayPal for the subscription.
 inject subscription "foreach (['wpforms_paypal_commerce' => 'id', 'frm_paypal' => 'subscriptionID'] as \$who => \$key) { add_action(\"wp_ajax_nopriv_{\$who}_create_subscription\", static fn () => wp_send_json_success([\$key => 'I-PASSED']), 5); }"
-# wpforms_entry <the subscription its PayPal field holds> [taken], sent by a VPN visitor, or taken by WPForms.
+# wpforms_entry <the subscription its PayPal field holds> [taken], sent by a Tor visitor, or taken by WPForms.
 function wpforms_entry() {
     local then='echo wp_json_encode(apply_filters("wpforms_process_initial_errors", [], $form));'
     if [ "${2:-}" = taken ] ; then
         then='do_action("wpforms_process_complete", [], $_POST["wpforms"], $form, 0);'
     fi
-    docker exec -e "HTTP_X_FORWARDED_FOR=${VPN}" -e REMOTE_ADDR=10.0.0.2 "${run}-cli" wp --path=/var/www/html eval "
+    docker exec -e "HTTP_X_FORWARDED_FOR=${TOR}" -e REMOTE_ADDR=10.0.0.2 "${run}-cli" wp --path=/var/www/html eval "
         \$form = ['id' => ${wpf}, 'fields' => [3 => ['id' => 3, 'type' => 'paypal-commerce'], 4 => ['id' => 4, 'type' => 'text']]];
         \$_POST['wpforms'] = ['fields' => ['$1' === 'I-ELSEWHERE' ? 4 : 3 => ['subscriptionID' => '$1' === 'I-ELSEWHERE' ? 'I-PASSED' : '$1']]];
         ${then}"
 }
 check "a clean buyer's subscription is WPForms' to make" "$(paypal "$CLEAN" wpforms_paypal_commerce_create_subscription "wpforms[id]=${wpf}")" '"id":"I-PASSED"'
-check "  ... and their entry is taken from a VPN too" "$(wpforms_entry I-PASSED)" '^\[\]$'
+check "  ... and their entry is taken from Tor too" "$(wpforms_entry I-PASSED)" '^\[\]$'
 check "  ... and one with another subscription isn't" "$(wpforms_entry I-OTHER)" "$MESSAGE"
 check "  ... nor one that has it in another field" "$(wpforms_entry I-ELSEWHERE)" "$MESSAGE"
 wpforms_entry I-PASSED taken
@@ -614,11 +614,11 @@ function forminator() {
     visit "$1" http://wp/wp-admin/admin-ajax.php -d action=forminator_submit_form_custom-forms -d "form_id=${form}" \
         -d "forminator_nonce=${nonce}" -d 'text-1=Someone' -d page_id=1
 }
-check "Forminator refuses a VPN visitor with the site's message" "$(forminator "$VPN")" "\"message\":\".*${MESSAGE}"
+check "Forminator refuses a Tor visitor with the site's message" "$(forminator "$TOR")" "\"message\":\".*${MESSAGE}"
 check "  ... and takes a clean one" "$(forminator "$CLEAN")" '"success":true'
 check "  ... storing only the clean one" "$(wp eval "echo count(Forminator_API::get_entries(${fm}));")" '^1$'
 check "  ... and logging the form by its name" "$(wp db query "SELECT detail FROM $(wp db prefix)internetdata_activity WHERE area = 'forms' ORDER BY id DESC LIMIT 1" --skip-column-names)" '^Contact us \(Sales\)$'
-check_not "  ... and leaves a sign-in form to the sign-in area" "$(forminator "$VPN" "$fm_login")" "${MESSAGE}"
+check_not "  ... and leaves a sign-in form to the sign-in area" "$(forminator "$TOR" "$fm_login")" "${MESSAGE}"
 
 wp plugin deactivate forminator > /dev/null
 
@@ -642,7 +642,7 @@ function ninja() {
     visit "$1" http://wp/wp-admin/admin-ajax.php -d action=nf_ajax_submit -d "security=${nonce}" -d nonce_ts=1 \
         --data-urlencode "formData=${fields}"
 }
-check "Ninja Forms refuses a VPN visitor with the site's message" "$(ninja "$VPN")" "\"errors\":\{\"form\":\{\"internetdata\":\".*${MESSAGE}"
+check "Ninja Forms refuses a Tor visitor with the site's message" "$(ninja "$TOR")" "\"errors\":\{\"form\":\{\"internetdata\":\".*${MESSAGE}"
 check "  ... and takes a clean one" "$(ninja "$CLEAN")" '"errors":\[\]'
 check "  ... storing only the clean one" "$(wp post list --post_type=nf_sub --format=count)" '^1$'
 
@@ -664,19 +664,19 @@ function formidable() {
     shift
     visit "$ip" http://wp/frm-contact/ -d frm_action=create -d "form_id=${frm_form}" -d item_key= -d "item_meta[${frm_field}]=Someone" -d 'item_meta[0]=' "$@"
 }
-check "Formidable Forms refuses a VPN visitor with the site's message" "$(formidable "$VPN")" "${MESSAGE}"
+check "Formidable Forms refuses a Tor visitor with the site's message" "$(formidable "$TOR")" "${MESSAGE}"
 check_not "  ... and not a clean one" "$(formidable "$CLEAN")" "${MESSAGE}"
 check "  ... storing only the clean one" "$(wp db query "SELECT COUNT(*) FROM $(wp db prefix)frm_items" --skip-column-names)" '^1$'
 for step in frm_paypal_create_order frm_paypal_create_subscription ; do
-    check "  ... and a VPN visitor before PayPal is asked: ${step}" "$(paypal "$VPN" "$step" "form_id=${frm_form}")" '"success":false,"data":".*'"$MESSAGE"
+    check "  ... and a Tor visitor before PayPal is asked: ${step}" "$(paypal "$TOR" "$step" "form_id=${frm_form}")" '"success":false,"data":".*'"$MESSAGE"
     if [ "$step" = frm_paypal_create_order ] ; then
         check "  ... whose clean one it answers itself, for want of a nonce" "$(paypal "$CLEAN" "$step" "form_id=${frm_form}")" '^HTTP/1.1 403'
     fi
 done
 check "a clean buyer's subscription is Formidable's to make" "$(paypal "$CLEAN" frm_paypal_create_subscription "form_id=${frm_form}")" '"subscriptionID":"I-PASSED"'
-check_not "  ... and their entry is taken from a VPN too" "$(formidable "$VPN" -d paypal_subscription_id=I-PASSED -d "item_meta[${frm_field}]=A buyer")" "${MESSAGE}"
-check "  ... and one with another subscription isn't" "$(formidable "$VPN" -d paypal_subscription_id=I-OTHER)" "${MESSAGE}"
-check "  ... nor a second one, once theirs is stored" "$(formidable "$VPN" -d paypal_subscription_id=I-PASSED -d "item_meta[${frm_field}]=Somebody else")" "${MESSAGE}"
+check_not "  ... and their entry is taken from Tor too" "$(formidable "$TOR" -d paypal_subscription_id=I-PASSED -d "item_meta[${frm_field}]=A buyer")" "${MESSAGE}"
+check "  ... and one with another subscription isn't" "$(formidable "$TOR" -d paypal_subscription_id=I-OTHER)" "${MESSAGE}"
+check "  ... nor a second one, once theirs is stored" "$(formidable "$TOR" -d paypal_subscription_id=I-PASSED -d "item_meta[${frm_field}]=Somebody else")" "${MESSAGE}"
 check "  ... storing the clean visitor's and the buyer's" "$(wp db query "SELECT COUNT(*) FROM $(wp db prefix)frm_items" --skip-column-names)" '^2$'
 inject subscription-store "add_filter('pre_set_transient_internetdata_subscription_' . md5('formidable/${frm_form}/I-PASSED'), ${fault});"
 check "a cache that fails leaves the buyer PayPal's answer" "$(paypal "$CLEAN" frm_paypal_create_subscription "form_id=${frm_form}")" '"subscriptionID":"I-PASSED"\}\}$'
