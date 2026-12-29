@@ -98,8 +98,8 @@ final class Claims
         }
         // Blanked before the cut, or one that spans it would lose its start and read as words.
         $unlinked = (string) preg_replace_callback(
-            // The scheme stays: the SDK knows SpecificFeeds by it.
-            '~(?:\bhttps?://\K|\bwww\.)[^\s;,()]*~i',
+            // The SDK knows SpecificFeeds by the scheme after it. After any other name, a scheme is part of the link.
+            '~(?:(?<=SpecificFeeds- )https?://\K|\bhttps?://|\bwww\.)[^\s;,()]*~i',
             static fn (array $link): string => str_repeat(' ', strlen($link[0])),
             $agent,
         );
