@@ -548,6 +548,38 @@ check "WPForms still applies the filter the plugin hooks" \
     "apply_filters\( 'wpforms_process_initial_errors', \\\$this->errors, \\\$this->form_data \)"
 out="$(docker exec "${run}-cli" sh -c "HTTP_X_FORWARDED_FOR=${TOR} REMOTE_ADDR=10.0.0.2 wp --path=/var/www/html eval 'echo wp_json_encode(apply_filters(\"wpforms_process_initial_errors\", [], [\"id\" => 7, \"settings\" => [\"form_title\" => \"Contact\"]]));'")"
 check "  ... and WPForms then shows the form's error" "$out" '"7":\{"header":".*'"$MESSAGE"
+# paypal <address> <request> <the field that names the form>: what a form's PayPal button sends before the form itself.
+function paypal() {
+    visit "$1" "http://wp/wp-admin/admin-ajax.php?action=$2" -d "$3"
+}
+wpf="$(wp post create --post_type=wpforms --post_status=publish --post_title=Subscribe \
+    --post_content='{"settings":{"form_title":"Subscribe"}}' --porcelain)"
+for step in create_order create_subscription subscription_processor_create ; do
+    step="wpforms_paypal_commerce_${step}"
+    check "WPForms refuses a VPN visitor before PayPal is asked: ${step}" "$(paypal "$VPN" "$step" "wpforms[id]=${wpf}")" '"success":false,"data":".*'"$MESSAGE"
+    check "  ... and answers a clean one itself" "$(paypal "$CLEAN" "$step" "wpforms[id]=${wpf}")" 'You are not allowed to perform this action'
+done
+check "  ... logging the form by its name" "$(wp db query "SELECT detail FROM $(wp db prefix)internetdata_activity WHERE area = 'forms' ORDER BY id DESC LIMIT 1" --skip-column-names)" '^Subscribe$'
+# PayPal bills a subscription once it's approved, so a buyer who passed keeps their entry from any network. WPForms and
+# Formidable are stood in for where they would ask PayPal for the subscription.
+inject subscription "foreach (['wpforms_paypal_commerce' => 'id', 'frm_paypal' => 'subscriptionID'] as \$who => \$key) { add_action(\"wp_ajax_nopriv_{\$who}_create_subscription\", static fn () => wp_send_json_success([\$key => 'I-PASSED']), 5); }"
+# wpforms_entry <the subscription its PayPal field holds> [taken], sent by a VPN visitor, or taken by WPForms.
+function wpforms_entry() {
+    local then='echo wp_json_encode(apply_filters("wpforms_process_initial_errors", [], $form));'
+    if [ "${2:-}" = taken ] ; then
+        then='do_action("wpforms_process_complete", [], $_POST["wpforms"], $form, 0);'
+    fi
+    docker exec -e "HTTP_X_FORWARDED_FOR=${VPN}" -e REMOTE_ADDR=10.0.0.2 "${run}-cli" wp --path=/var/www/html eval "
+        \$form = ['id' => ${wpf}, 'fields' => [3 => ['id' => 3, 'type' => 'paypal-commerce'], 4 => ['id' => 4, 'type' => 'text']]];
+        \$_POST['wpforms'] = ['fields' => ['$1' === 'I-ELSEWHERE' ? 4 : 3 => ['subscriptionID' => '$1' === 'I-ELSEWHERE' ? 'I-PASSED' : '$1']]];
+        ${then}"
+}
+check "a clean buyer's subscription is WPForms' to make" "$(paypal "$CLEAN" wpforms_paypal_commerce_create_subscription "wpforms[id]=${wpf}")" '"id":"I-PASSED"'
+check "  ... and their entry is taken from a VPN too" "$(wpforms_entry I-PASSED)" '^\[\]$'
+check "  ... and one with another subscription isn't" "$(wpforms_entry I-OTHER)" "$MESSAGE"
+check "  ... nor one that has it in another field" "$(wpforms_entry I-ELSEWHERE)" "$MESSAGE"
+wpforms_entry I-PASSED taken
+check "  ... nor a second one, once theirs is taken" "$(wpforms_entry I-PASSED)" "$MESSAGE"
 # Fluent Forms needs WordPress 6.5 from 6.2.18, so a leg below it tests 6.2.17.
 if [ ${#fluentform[@]} -eq 0 ] && [ "$(printf '%s\n' 6.5 "$wpv" | sort -V | head -1)" != 6.5 ] ; then
     fluentform=(--version=6.2.17)
@@ -563,6 +595,95 @@ out="$(visit "$CLEAN" http://wp/wp-admin/admin-ajax.php -d action=fluentform_sub
     --data-urlencode "data=${ff_data}")"
 check "  ... and takes a clean one" "$out" '"success":true'
 check "  ... storing only the clean one" "$(wp db query "SELECT COUNT(*) FROM ${ff_table}" --skip-column-names)" '^1$'
+
+# The three below come one at a time, since WP-CLI's 128 MB don't hold them all beside WooCommerce.
+wp plugin deactivate contact-form-7 wpforms-lite fluentform > /dev/null
+wp plugin install forminator --activate > /dev/null
+# Its submissions are of a form made as its own editor makes one, the nonce a visitor's.
+fm="$(wp eval '
+    $field = ["id" => "text-1", "element_id" => "text-1", "form_id" => "wrapper-1", "type" => "text", "cols" => 12, "field_label" => "Name"];
+    foreach (["contact-us-sales" => "Contact us (Sales)", "members" => "Members"] as $slug => $name) {
+        $settings = ["formName" => $name, "store" => true, "form-expire" => "no_expire"] + ($slug === "members" ? ["form-type" => "login"] : []);
+        echo Forminator_API::add_form($slug, [["wrapper_id" => "wrapper-1", "fields" => [$field]]], $settings), " ";
+    }')"
+read -r fm fm_login <<< "$fm"
+# forminator <address> [<form>]
+function forminator() {
+    local nonce form="${2:-$fm}"
+    nonce="$(wp eval "echo wp_create_nonce('forminator_submit_form${form}');")"
+    visit "$1" http://wp/wp-admin/admin-ajax.php -d action=forminator_submit_form_custom-forms -d "form_id=${form}" \
+        -d "forminator_nonce=${nonce}" -d 'text-1=Someone' -d page_id=1
+}
+check "Forminator refuses a VPN visitor with the site's message" "$(forminator "$VPN")" "\"message\":\".*${MESSAGE}"
+check "  ... and takes a clean one" "$(forminator "$CLEAN")" '"success":true'
+check "  ... storing only the clean one" "$(wp eval "echo count(Forminator_API::get_entries(${fm}));")" '^1$'
+check "  ... and logging the form by its name" "$(wp db query "SELECT detail FROM $(wp db prefix)internetdata_activity WHERE area = 'forms' ORDER BY id DESC LIMIT 1" --skip-column-names)" '^Contact us \(Sales\)$'
+check_not "  ... and leaves a sign-in form to the sign-in area" "$(forminator "$VPN" "$fm_login")" "${MESSAGE}"
+
+wp plugin deactivate forminator > /dev/null
+
+# Ninja Forms needs WordPress 7.0 from 3.16, so a leg below it tests 3.7.3.
+ninjaforms=()
+if [ "$(printf '%s\n' 7.0 "$wpv" | sort -V | head -1)" != 7.0 ] ; then
+    ninjaforms=(--version=3.7.3)
+fi
+wp plugin install ninja-forms "${ninjaforms[@]}" --activate > /dev/null
+nf="$(wp db query "SELECT id FROM $(wp db prefix)nf3_forms ORDER BY id LIMIT 1" --skip-column-names)"
+function ninja() {
+    local nonce fields
+    nonce="$(wp eval 'echo wp_create_nonce("ninja_forms_display_nonce_1");')"
+    fields="$(wp eval "
+        \$fields = [];
+        foreach (Ninja_Forms()->form(${nf})->get_fields() as \$field) {
+            \$value = ['email' => 'someone@example.com', 'submit' => ''][\$field->get_setting('type')] ?? 'Someone';
+            \$fields[\$field->get_id()] = ['id' => \$field->get_id(), 'value' => \$value];
+        }
+        echo wp_json_encode(['id' => '${nf}', 'fields' => \$fields, 'settings' => (object) [], 'extra' => (object) []]);")"
+    visit "$1" http://wp/wp-admin/admin-ajax.php -d action=nf_ajax_submit -d "security=${nonce}" -d nonce_ts=1 \
+        --data-urlencode "formData=${fields}"
+}
+check "Ninja Forms refuses a VPN visitor with the site's message" "$(ninja "$VPN")" "\"errors\":\{\"form\":\{\"internetdata\":\".*${MESSAGE}"
+check "  ... and takes a clean one" "$(ninja "$CLEAN")" '"errors":\[\]'
+check "  ... storing only the clean one" "$(wp post list --post_type=nf_sub --format=count)" '^1$'
+
+wp plugin deactivate ninja-forms > /dev/null
+
+wp plugin install formidable --activate > /dev/null
+frm="$(wp eval '
+    FrmAppController::install();
+    $form = FrmForm::create(["name" => "Contact", "description" => "", "status" => "published", "form_key" => "vpnd-contact"]);
+    $field = FrmField::create(["form_id" => $form, "type" => "text", "name" => "Name", "field_key" => "vpnd-name", "required" => 0]);
+    $page = wp_insert_post(["post_type" => "page", "post_status" => "publish", "post_title" => "Contact us", "post_name" => "frm-contact", "post_content" => "[formidable id=$form]"]);
+    echo "$form $field";' | tail -1)"
+read -r frm_form frm_field <<< "$frm"
+# After an activation it sends the first admin request, admin-ajax.php's too, to its setup wizard.
+wp transient set frm_activation_redirect no > /dev/null
+# formidable <address> [<curl option>...], which can name somebody else: Formidable drops an entry sent twice in a minute.
+function formidable() {
+    local ip="$1"
+    shift
+    visit "$ip" http://wp/frm-contact/ -d frm_action=create -d "form_id=${frm_form}" -d item_key= -d "item_meta[${frm_field}]=Someone" -d 'item_meta[0]=' "$@"
+}
+check "Formidable Forms refuses a VPN visitor with the site's message" "$(formidable "$VPN")" "${MESSAGE}"
+check_not "  ... and not a clean one" "$(formidable "$CLEAN")" "${MESSAGE}"
+check "  ... storing only the clean one" "$(wp db query "SELECT COUNT(*) FROM $(wp db prefix)frm_items" --skip-column-names)" '^1$'
+for step in frm_paypal_create_order frm_paypal_create_subscription ; do
+    check "  ... and a VPN visitor before PayPal is asked: ${step}" "$(paypal "$VPN" "$step" "form_id=${frm_form}")" '"success":false,"data":".*'"$MESSAGE"
+    if [ "$step" = frm_paypal_create_order ] ; then
+        check "  ... whose clean one it answers itself, for want of a nonce" "$(paypal "$CLEAN" "$step" "form_id=${frm_form}")" '^HTTP/1.1 403'
+    fi
+done
+check "a clean buyer's subscription is Formidable's to make" "$(paypal "$CLEAN" frm_paypal_create_subscription "form_id=${frm_form}")" '"subscriptionID":"I-PASSED"'
+check_not "  ... and their entry is taken from a VPN too" "$(formidable "$VPN" -d paypal_subscription_id=I-PASSED -d "item_meta[${frm_field}]=A buyer")" "${MESSAGE}"
+check "  ... and one with another subscription isn't" "$(formidable "$VPN" -d paypal_subscription_id=I-OTHER)" "${MESSAGE}"
+check "  ... nor a second one, once theirs is stored" "$(formidable "$VPN" -d paypal_subscription_id=I-PASSED -d "item_meta[${frm_field}]=Somebody else")" "${MESSAGE}"
+check "  ... storing the clean visitor's and the buyer's" "$(wp db query "SELECT COUNT(*) FROM $(wp db prefix)frm_items" --skip-column-names)" '^2$'
+inject subscription-store "add_filter('pre_set_transient_internetdata_subscription_' . md5('formidable/${frm_form}/I-PASSED'), ${fault});"
+check "a cache that fails leaves the buyer PayPal's answer" "$(paypal "$CLEAN" frm_paypal_create_subscription "form_id=${frm_form}")" '"subscriptionID":"I-PASSED"\}\}$'
+eject subscription-store
+eject subscription
+wp plugin deactivate formidable > /dev/null
+check "the log names each form" "$(wp db query "SELECT DISTINCT detail FROM $(wp db prefix)internetdata_activity WHERE area = 'forms' ORDER BY id DESC LIMIT 4" --skip-column-names | tr '\n' ',')" "Contact"
 
 echo "==> WooCommerce checkout"
 wp plugin install woocommerce "${woocommerce[@]}" --activate > /dev/null

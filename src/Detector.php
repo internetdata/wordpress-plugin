@@ -421,7 +421,7 @@ final class Detector
      *
      * @param callable(): void $keep
      */
-    private function keep(callable $keep): void
+    public function keep(callable $keep): void
     {
         try {
             $keep();

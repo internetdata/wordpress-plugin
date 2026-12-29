@@ -29,11 +29,13 @@ Nothing is checked until you turn an area on.
 | New accounts | WordPress's registration page, a network's sign-up, WooCommerce's My Account | log, block |
 | Password resets | WordPress's and WooCommerce's | log, block |
 | Comments | comments from visitors who aren't signed in | log, hold for moderation, mark as spam, block |
-| Contact forms | Contact Form 7, WPForms and Fluent Forms | log, block |
+| Contact forms | Contact Form 7, WPForms, Fluent Forms, Forminator, Ninja Forms and Formidable Forms | log, block |
 | Checkout | WooCommerce, classic and block checkout, on the signals and on a billing country other than the buyer's | log, hold the order for review, refuse the order |
 | Pages | the whole site, or the post types and path prefixes you choose, for visitors who aren't signed in | log, block with a message or a redirect, geo redirects |
 
 Start an area on Log only: the Activity tab then lists who it would have caught, or sent on, and one click there puts an address on the allowlist. A held order is paid as usual and then stays On hold instead of going to Processing, with a note saying what was found. Administrators can always sign in, whatever their connection, unless you untick that.
+
+A form that takes PayPal, in WPForms or Formidable Forms, is checked when the buyer presses the PayPal button. If you block them, they read your message there and PayPal never opens, so nobody approves a payment for a form you won't get.
 
 ## What to block
 
