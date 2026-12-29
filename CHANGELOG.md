@@ -2,6 +2,19 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.6.0 - 2026-12-29
+
+### Features
+
+- Check entries in Forminator, Ninja Forms and Formidable Forms. If Contact forms is on, theirs are checked as soon as you update ([`e93ccf5`](https://github.com/internetdata/wordpress-plugin/commit/e93ccf5f960e87f0ade47d06c3aadc120693275d))
+
+### Fixes
+
+- Check a PayPal buyer when they press the button, in WPForms and Formidable Forms. Somebody you block could approve a subscription, be billed for it, and only then be refused, in WPForms since 1.0.0 ([`e93ccf5`](https://github.com/internetdata/wordpress-plugin/commit/e93ccf5f960e87f0ade47d06c3aadc120693275d), [`65c1adf`](https://github.com/internetdata/wordpress-plugin/commit/65c1adf9c6dd115653ef1c1427fb13e02d7076fe))
+- Give an `internetdata_condition` rule the name `GPTBot` for a forged `GPTBot-http://x.example`, which got past a rule on the name since 1.5.20 ([`14b42a3`](https://github.com/internetdata/wordpress-plugin/commit/14b42a3e92688401505f0d612a0e4a16cd8f0f87))
+- Ask a visitor who couldn't be looked up to try again in a minute, whatever message you wrote for the people you refuse ([`8a610e7`](https://github.com/internetdata/wordpress-plugin/commit/8a610e786c372427a2e3cc43b79e400d81be197c))
+- Take the PHP SDK 3.10.1, which recognizes three more crawlers ([`09bba26`](https://github.com/internetdata/wordpress-plugin/commit/09bba26295cd2dc500a7e4eb73f54358b406955b))
+
 ## 1.5.20 - 2026-12-28
 
 ### Fixes

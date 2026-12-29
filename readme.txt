@@ -4,7 +4,7 @@ Tags: block countries, geo redirect, geolocation, vpn, woocommerce
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.5.20
+Stable tag: 1.6.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -34,7 +34,7 @@ Where is that visitor really connecting from, and through what? InternetData loo
 * New accounts: WordPress's registration page, a network's sign-up and WooCommerce's My Account.
 * Password resets, on WordPress and WooCommerce.
 * Comments: block them, hold them for moderation or mark them as spam.
-* Contact forms: Contact Form 7, WPForms and Fluent Forms.
+* Contact forms: Contact Form 7, WPForms, Fluent Forms, Forminator, Ninja Forms and Formidable Forms. A buyer you block hears it before PayPal opens.
 * WooCommerce checkout, classic and block.
 * Pages: the whole site, or the post types and paths you choose, with a message, a redirect or a geo redirect.
 
@@ -115,6 +115,12 @@ It sends visitors' IP addresses to InternetData for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.6.0 =
+* A form that takes PayPal, in WPForms or Formidable Forms, checks the buyer when they press the button. Until now somebody you block could approve a subscription, be billed for it, and only then be refused.
+* Contact forms covers Forminator, Ninja Forms and Formidable Forms too. If that area is on, their forms are checked as soon as you update.
+* When a check fails and you chose to refuse those visitors, they're asked to try again in a minute, whatever message you wrote.
+* Three more crawlers are recognized by name, and one with a link joined to its name no longer gets past a rule on that name.
 
 = 1.5.20 =
 * A forged archive.org_bot or GPTBot with extra dots in its name no longer gets past a rule on that name.
