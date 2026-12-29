@@ -190,7 +190,7 @@ final class Forms
     {
         if (
             !is_array($errors) || (is_admin() && !wp_doing_ajax()) || (defined('REST_REQUEST') && REST_REQUEST)
-            || current_user_can('frm_edit_entries') || current_user_can('manage_options')
+            || self::isFormidableStaff()
         ) {
             return $errors;
         }
@@ -213,6 +213,9 @@ final class Forms
             return;
         }
         $wpforms = str_contains((string) current_action(), '_wpforms_');
+        if (!$wpforms && self::isFormidableStaff()) {
+            return;
+        }
         // phpcs:disable WordPress.Security.NonceVerification.Missing -- only says which form it is; the form builder checks its nonce next.
         if ($wpforms) {
             $id = isset($_POST['wpforms']['id']) ? absint($_POST['wpforms']['id']) : 0;
@@ -231,6 +234,12 @@ final class Forms
         if (str_ends_with((string) current_action(), '_create_subscription')) {
             $this->keepSubscription($wpforms ? 'wpforms' : 'formidable', $id);
         }
+    }
+
+    /** Formidable's free edition gives nobody its own permission, so the site's administrators count by WordPress's. */
+    private static function isFormidableStaff(): bool
+    {
+        return current_user_can('frm_edit_entries') || current_user_can('manage_options');
     }
 
     /**

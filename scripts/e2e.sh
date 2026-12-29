@@ -686,6 +686,7 @@ inject subscription-stuck "add_action('wp_ajax_nopriv_frm_paypal_create_subscrip
 check "a buffer that refuses to end leaves the buyer PayPal's answer, and no request running" "$(paypal "$CLEAN" frm_paypal_create_subscription "form_id=${frm_form}" --max-time 10)" '"subscriptionID":"I-PASSED"'
 eject subscription-stuck
 check_not "an administrator is no visitor of Formidable's form" "$(formidable "$TOR" -b /tmp/inetd-admin -d "item_meta[${frm_field}]=Staff")" "${MESSAGE}"
+check_not "  ... nor of its PayPal button" "$(paypal "$TOR" frm_paypal_create_order "form_id=${frm_form}" -b /tmp/inetd-admin)" "${MESSAGE}"
 inject subscription-store "add_filter('pre_set_transient_internetdata_subscription_' . md5('formidable/${frm_form}/I-PASSED'), ${fault});"
 check "a cache that fails leaves the buyer PayPal's answer" "$(paypal "$CLEAN" frm_paypal_create_subscription "form_id=${frm_form}")" '"subscriptionID":"I-PASSED"\}\}$'
 eject subscription-store
