@@ -678,6 +678,10 @@ check_not "  ... and their entry is taken from Tor too" "$(formidable "$TOR" -d 
 check "  ... and one with another subscription isn't" "$(formidable "$TOR" -d paypal_subscription_id=I-OTHER)" "${MESSAGE}"
 check "  ... nor a second one, once theirs is stored" "$(formidable "$TOR" -d paypal_subscription_id=I-PASSED -d "item_meta[${frm_field}]=Somebody else")" "${MESSAGE}"
 check "  ... storing the clean visitor's and the buyer's" "$(wp db query "SELECT COUNT(*) FROM $(wp db prefix)frm_items" --skip-column-names)" '^2$'
+inject subscription-flush "add_action('init', static fn () => remove_action('shutdown', 'wp_ob_end_flush_all', 1));"
+paypal "$CLEAN" frm_paypal_create_subscription "form_id=${frm_form}" > /dev/null
+check_not "  ... nor does a site that takes WordPress's own flush away" "$(formidable "$TOR" -d paypal_subscription_id=I-PASSED -d "item_meta[${frm_field}]=Another buyer")" "${MESSAGE}"
+eject subscription-flush
 inject subscription-store "add_filter('pre_set_transient_internetdata_subscription_' . md5('formidable/${frm_form}/I-PASSED'), ${fault});"
 check "a cache that fails leaves the buyer PayPal's answer" "$(paypal "$CLEAN" frm_paypal_create_subscription "form_id=${frm_form}")" '"subscriptionID":"I-PASSED"\}\}$'
 eject subscription-store

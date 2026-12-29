@@ -179,8 +179,8 @@ final class Forms
     }
 
     /**
-     * Formidable Forms shows an error that names no field above the form. It checks an entry that staff edit, or that
-     * another service sends over the REST API, with the same filter, and neither is a visitor's.
+     * Formidable Forms shows an error that names no field above the form. It checks an entry that staff edit, on the site
+     * itself too, or that another service sends over the REST API, with the same filter, and neither is a visitor's.
      *
      * @param mixed $errors
      * @param mixed $values
@@ -188,7 +188,10 @@ final class Forms
      */
     public function formidable($errors, $values = null)
     {
-        if (!is_array($errors) || (is_admin() && !wp_doing_ajax()) || (defined('REST_REQUEST') && REST_REQUEST)) {
+        if (
+            !is_array($errors) || (is_admin() && !wp_doing_ajax()) || (defined('REST_REQUEST') && REST_REQUEST)
+            || current_user_can('frm_edit_entries')
+        ) {
             return $errors;
         }
         $id = is_array($values) ? (int) ($values['form_id'] ?? 0) : 0;
@@ -242,8 +245,13 @@ final class Forms
             $id = $data['subscriptionID'] ?? $data['id'] ?? null;
             return $answer;
         });
+        $level = ob_get_level();
         // WordPress sends the answer at 1. Kept after it, so that no fault in a cache can cost the buyer the answer.
-        add_action('shutdown', function () use (&$id, $builder, $form): void {
+        add_action('shutdown', function () use (&$id, $builder, $form, $level): void {
+            // Some sites take WordPress's own flush away.
+            while (ob_get_level() >= $level) {
+                ob_end_flush();
+            }
             if (is_string($id) && $id !== '') {
                 $this->detector->keep(static fn () => (new Store())->set(self::subscriptionKey($builder, $form, $id), 1, DAY_IN_SECONDS));
             }
