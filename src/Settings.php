@@ -105,18 +105,21 @@ final class Settings
         return defined('INTERNETDATA_API_KEY') && trim((string) constant('INTERNETDATA_API_KEY')) !== '';
     }
 
-    /** What a refused visitor reads: the site's own message, or one that fits why they were refused. */
+    /**
+     * What a refused visitor reads: the site's own message, or one that fits why they were refused. A failed check
+     * always says so, since the site's message is about a connection that nobody looked at.
+     */
     public function message(?Verdict $verdict = null): string
     {
+        if ($verdict !== null && $verdict->signals === ['unavailable']) {
+            return __('We couldn\'t check your connection just now. Try again in a minute.', 'internetdata');
+        }
         $message = trim($this->get('message'));
         if ($message !== '') {
             return $message;
         }
         if ($verdict !== null && $verdict->signals === ['country']) {
             return __('This site is not available in your country.', 'internetdata');
-        }
-        if ($verdict !== null && $verdict->signals === ['unavailable']) {
-            return __('We couldn\'t check your connection just now. Try again in a minute.', 'internetdata');
         }
         if ($verdict !== null && $verdict->signals === ['spoofed']) {
             return __('This site does not accept requests from a client posing as a crawler.', 'internetdata');
