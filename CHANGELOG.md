@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.6.2 - 2026-12-30
+
+### Fixes
+
+- Keep the PayPal subscription that an administrator or an editor of entries makes in Formidable Forms. If their login ended before the form was sent, their entry could be refused after PayPal had billed them ([`b3e9023`](https://github.com/internetdata/wordpress-plugin/commit/b3e902308a10482d54bc0778f219d8c9ce2aa0e5))
+- Take the PHP SDK 3.10.2, which recognizes more crawlers ([`b3e9023`](https://github.com/internetdata/wordpress-plugin/commit/b3e902308a10482d54bc0778f219d8c9ce2aa0e5))
+
 ## 1.6.1 - 2026-12-29
 
 ### Fixes
