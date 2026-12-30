@@ -213,9 +213,6 @@ final class Forms
             return;
         }
         $wpforms = str_contains((string) current_action(), '_wpforms_');
-        if (!$wpforms && self::isFormidableStaff()) {
-            return;
-        }
         // phpcs:disable WordPress.Security.NonceVerification.Missing -- only says which form it is; the form builder checks its nonce next.
         if ($wpforms) {
             $id = isset($_POST['wpforms']['id']) ? absint($_POST['wpforms']['id']) : 0;
@@ -225,7 +222,9 @@ final class Forms
             $title = class_exists('FrmForm') ? (string) \FrmForm::getName($id) : '';
         }
         // phpcs:enable WordPress.Security.NonceVerification.Missing
-        $verdict = $this->detector->judge('forms', ['form' => $title]);
+        // Staff's subscription is kept too: their login can end before the form that follows.
+        $isStaff = !$wpforms && self::isFormidableStaff();
+        $verdict = $isStaff ? null : $this->detector->judge('forms', ['form' => $title]);
         if ($verdict !== null && $verdict->enforced()) {
             $message = $this->settings->message($verdict);
             // WPForms prints the error as HTML and Formidable as text, where an entity would show.

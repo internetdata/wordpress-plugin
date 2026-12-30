@@ -340,16 +340,16 @@
         },
         {
             "name": "internetdata/internetdata",
-            "version": "v3.10.1",
+            "version": "v3.10.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/internetdata/sdk-php.git",
-                "reference": "6b034d893f0d07af77979d569805f01259392740"
+                "reference": "4848eae1dd2d9ab4d429f6d23383c0fbc7ff889e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/internetdata/sdk-php/zipball/6b034d893f0d07af77979d569805f01259392740",
-                "reference": "6b034d893f0d07af77979d569805f01259392740",
+                "url": "https://api.github.com/repos/internetdata/sdk-php/zipball/4848eae1dd2d9ab4d429f6d23383c0fbc7ff889e",
+                "reference": "4848eae1dd2d9ab4d429f6d23383c0fbc7ff889e",
                 "shasum": ""
             },
             "require": {
@@ -404,7 +404,7 @@
                 "issues": "https://github.com/internetdata/sdk-php/issues",
                 "source": "https://github.com/internetdata/sdk-php"
             },
-            "time": "2026-12-29T06:33:54+00:00"
+            "time": "2026-12-30T06:39:44+00:00"
         },
         {
             "name": "psr/http-client",
