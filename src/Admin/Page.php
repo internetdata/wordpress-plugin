@@ -383,7 +383,7 @@ final class Page
             } else {
                 printf('<p class="inetd-warn">%s</p>', esc_html(sprintf(
                     /* translators: %s: what the connection is, such as "VPNs, Hosting and cloud servers". */
-                    __('Your connection counts as: %s. An area set to block these blocks you too, except sign-in while administrators can always sign in. Put your address on the allowlist to be safe.', 'internetdata'),
+                    __('Your connection matches %s. Your rules can block you too. Check the exceptions under Checkout and Sign-in, or put your address on the allowlist.', 'internetdata'),
                     implode(', ', $flagged),
                 )));
             }

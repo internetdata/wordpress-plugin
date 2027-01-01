@@ -311,13 +311,14 @@ final class Detector
      */
     private function matched(string $area, array $signals, Result $result): array
     {
-        if ($area === 'checkout') {
-            $signals = Signals::checkout($signals, $result, (bool) $this->settings->get('checkout_skip_carrier_proxies'));
-        }
+        // A checkout exception changes this order's built-in checks, not the site's selection or plan.
+        $builtIn = $area === 'checkout'
+            ? Signals::checkout($signals, $result, (bool) $this->settings->get('checkout_skip_carrier_proxies'))
+            : $signals;
         $minHits = (int) $this->settings->get('min_hits');
         $countries = $this->settings->countries();
         $mode = $this->settings->get('countries_mode');
-        $condition = Signals::condition($signals, $minHits, $result, $countries, $mode);
+        $condition = Signals::condition($builtIn, $minHits, $result, $countries, $mode);
         /**
          * Filters the rule an area blocks on, in the PHP SDK's condition format.
          *
@@ -339,7 +340,7 @@ final class Detector
             return [];
         }
         $matched = [];
-        foreach ($signals as $signal) {
+        foreach ($builtIn as $signal) {
             $one = Signals::one($signal, $minHits, $result, $countries, $mode);
             if ($one !== null && Condition::matches([$one], $result)) {
                 $matched[] = $signal;

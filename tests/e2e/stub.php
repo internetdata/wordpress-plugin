@@ -156,6 +156,10 @@ switch ($ip) {
         $paid['is_carrier'] = $paid['is_resproxy'] = true;
         $paidDetails['resproxy'] = $proxy(2);
         break;
+    case '85.255.232.2':
+        $paid['is_carrier'] = $paid['is_resproxy'] = true;
+        unset($paidDetails['resproxy']);
+        break;
     case '5.6.7.8':
         $paid['is_resproxy'] = true;
         $paidDetails['resproxy'] = $proxy(2);

@@ -75,6 +75,9 @@ try {
     check('  ... and its own signals once asked for', await page.isVisible('tr[data-area="comment"] .inetd-own-signals'));
     await page.check('tr[data-area="comment"] .inetd-own-signals input[value="hosting"]');
     check('checkout offers its billing country check', await page.isVisible('input[name$="[checkout_billing]"]'));
+    const carrier = page.locator('input[name$="[checkout_skip_carrier_proxies]"]');
+    check('checkout checks carrier proxies by default', await carrier.isVisible() && !(await carrier.isChecked()));
+    await carrier.check();
     await page.check('input[name$="[checkout_billing]"]');
     check('pages offer geo redirects', await page.isVisible('#inetd-geo'));
     await page.fill('#inetd-geo', 'FR https://example.fr/\nnonsense');
@@ -88,6 +91,7 @@ try {
     check('  ... the countries allowed, as codes', await page.inputValue('.inetd-signals .inetd-countries') === 'DE, AT, CH');
     check('  ... allowed rather than blocked', await page.inputValue('.inetd-countries-mode') === 'allow');
     check('  ... the billing country check', await page.isChecked('input[name$="[checkout_billing]"]'));
+    check('  ... and the carrier exception', await carrier.isChecked());
     check('  ... and the geo redirects', (await page.inputValue('#inetd-geo')).includes('FR https://example.fr/'));
     check('  ... naming the line that is no geo redirect', (await page.textContent('#wpbody')).includes(': nonsense'));
     await page.fill('#inetd-geo', 'FR https://example.fr/');

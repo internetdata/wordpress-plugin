@@ -768,10 +768,16 @@ check "a paid key blocks VPNs" "$out" "$MESSAGE"
 settings "{\"signals\":[\"hosting\",\"resproxy\"],\"areas\":$(areas checkout block)}"
 check "checkout checks carrier proxies by default" "$(checkout 85.255.232.1)" "internetdata_blocked"
 check "hosting alone lets a VPN order through" "$(checkout "$VPN")" '"order_id":[0-9]+'
+inject checkout-rule "add_filter('internetdata_condition', static fn (\$rule, \$area, \$signals) => \$area === 'checkout' && in_array('hosting', \$signals, true) ? [['isVpn' => true]] : \$rule, 10, 3);"
+check "a custom rule sees the signals the shop picked" "$(checkout "$VPN")" "internetdata_blocked"
+eject checkout-rule
 settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas checkout block),\"checkout_skip_carrier_proxies\":true,\"checkout_billing\":true}"
 check "checkout can skip a carrier proxy" "$(checkout 85.255.232.1)" '"order_id":[0-9]+'
 check "the billing rule still applies" "$(checkout 85.255.232.1 US)" "internetdata_blocked"
 check "checkout still catches other residential proxies" "$(checkout "$RESPROXY")" "internetdata_blocked"
+settings "{\"signals\":[\"resproxy\",\"tor\"],\"areas\":$(areas checkout block),\"checkout_skip_carrier_proxies\":true,\"min_hits\":3}"
+check "a shared address without a sighting count goes through" "$(checkout 85.255.232.2)" '"order_id":[0-9]+'
+check "the site still hears that it cannot count sightings" "$(wp option get internetdata_diagnostics --format=json)" '"gaps":\{"signals":\["resproxy"\]'
 settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas login block),\"checkout_skip_carrier_proxies\":true}"
 check "the checkout exception leaves sign-in alone" "$(visit 85.255.232.1 http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')" "$MESSAGE"
 settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas login block),\"min_hits\":3}"
