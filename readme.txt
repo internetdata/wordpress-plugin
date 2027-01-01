@@ -4,7 +4,7 @@ Tags: block countries, geo redirect, geolocation, vpn, woocommerce
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.6.2
+Stable tag: 1.6.3
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -115,6 +115,9 @@ It sends visitors' IP addresses to InternetData for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.6.3 =
+* More crawlers are recognized by name.
 
 = 1.6.2 =
 * A PayPal subscription that staff make in a Formidable Forms form is kept. If their login ended before the form was sent, their entry could be refused after PayPal had billed them.

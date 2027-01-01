@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.6.3 - 2027-01-01
+
+### Fixes
+
+- Take the PHP SDK 3.10.3, which recognizes more crawlers, and reads a wait longer than PHP can count as a used-up quota ([`fa7c48e`](https://github.com/internetdata/wordpress-plugin/commit/fa7c48ef88c90a359be878aaf8f48c1ee6493fa7))
+
 ## 1.6.2 - 2026-12-30
 
 ### Fixes
