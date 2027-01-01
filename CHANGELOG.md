@@ -2,6 +2,16 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.7.0 - 2027-01-01
+
+### Features
+
+- Turn on **Skip proxy checks on carrier networks** under **Checkout** when shoppers share an IP address with a proxy. This also skips proxies on a carrier’s home connections. The setting starts off. ([`b8555ed`](https://github.com/internetdata/wordpress-plugin/commit/b8555ed362e3940dfc60fbcedab296b047160c94))
+
+### Fixes
+
+- The hosting rule no longer catches orders from a VPN. Select the VPN rule to keep checking those orders. ([`b8555ed`](https://github.com/internetdata/wordpress-plugin/commit/b8555ed362e3940dfc60fbcedab296b047160c94))
+
 ## 1.6.3 - 2027-01-01
 
 ### Fixes
