@@ -159,6 +159,27 @@ final class SignalsTest extends TestCase
         $this->assertTrue(Condition::matches(Signals::condition($proxies, 3, $notRelay), $notRelay), 'a proxy that is no relay still matches');
     }
 
+    public function testCheckoutOnACarrierNetwork(): void
+    {
+        $signals = ['pubproxy', 'resproxy', 'mobproxy', 'dcproxy', 'ispproxy', 'tor', 'country'];
+        $shared = self::answer(['isCarrier' => true, 'isResproxy' => true]);
+        $this->assertSame(['tor', 'country'], Signals::checkout($signals, $shared, true));
+        $this->assertSame($signals, Signals::checkout($signals, $shared, false));
+        foreach ([false, null] as $carrier) {
+            $answer = self::answer(['isCarrier' => $carrier, 'isResproxy' => true]);
+            $this->assertSame($signals, Signals::checkout($signals, $answer, true));
+        }
+    }
+
+    public function testCheckoutDoesNotCountAVpnAsHosting(): void
+    {
+        $vpn = self::answer(['isHosting' => true, 'isVpn' => true]);
+        $this->assertSame(['vpn'], Signals::checkout(['hosting', 'vpn'], $vpn, false));
+        $this->assertSame([], Signals::checkout(['hosting'], $vpn, false));
+        $host = self::answer(['isHosting' => true, 'isVpn' => false]);
+        $this->assertSame(['hosting'], Signals::checkout(['hosting'], $host, true));
+    }
+
     public function testBlockingCountries(): void
     {
         $sweden = self::answer(['location' => self::location('SE')]);

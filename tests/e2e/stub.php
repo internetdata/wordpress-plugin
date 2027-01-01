@@ -152,6 +152,10 @@ switch ($ip) {
         $asn = ['asn' => 60729, 'name' => 'Stiftung Erneuerbare Freiheit', 'domain' => 'zwiebelfreunde.de', 'type' => 'hosting', 'prefix' => '185.220.101.0/24'];
         $company = ['name' => 'Stiftung Erneuerbare Freiheit', 'domain' => 'zwiebelfreunde.de'];
         break;
+    case '85.255.232.1':
+        $paid['is_carrier'] = $paid['is_resproxy'] = true;
+        $paidDetails['resproxy'] = $proxy(2);
+        break;
     case '5.6.7.8':
         $paid['is_resproxy'] = true;
         $paidDetails['resproxy'] = $proxy(2);

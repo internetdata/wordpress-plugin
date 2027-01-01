@@ -311,6 +311,9 @@ final class Detector
      */
     private function matched(string $area, array $signals, Result $result): array
     {
+        if ($area === 'checkout') {
+            $signals = Signals::checkout($signals, $result, (bool) $this->settings->get('checkout_skip_carrier_proxies'));
+        }
         $minHits = (int) $this->settings->get('min_hits');
         $countries = $this->settings->countries();
         $mode = $this->settings->get('countries_mode');

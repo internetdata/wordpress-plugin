@@ -55,7 +55,11 @@ Pages takes rules, one per line, that send visitors from the countries listed to
 
 ## Checkout fraud signals
 
-Checkout acts on the signals as every area does, so an order placed through a VPN, a proxy, Tor or a hosting network can be held or refused. Tick "Also catch an order whose billing country is not the country its buyer connects from" and an order billed to one country from an address in another is caught too, on every plan; the order's note names both countries. Travelers trip it as well, so it suits Hold better than Refuse.
+WooCommerce can hold or refuse an order placed through a VPN, a proxy, Tor or a hosting network. At checkout, **Hosting and cloud servers** skips VPNs and privacy relays. Select **VPNs** or **Privacy relays** to check those orders.
+
+Many phones can share one IP address with a proxy. Under **Checkout**, tick **Skip proxy checks on carrier networks** to skip all five proxy rules when InternetData identifies a carrier network. That can include home connections too. The box starts unchecked. Other checkout rules still apply, and nothing changes at sign-in or anywhere else on the site.
+
+Tick "Also catch an order whose billing country is not the country its buyer connects from" to catch orders billed to one country from an address in another. This works on every plan. The order's note names both countries. Travelers trip it too, so it suits Hold better than Refuse.
 
 ## WooCommerce geolocation
 

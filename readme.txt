@@ -24,6 +24,7 @@ Where is that visitor really connecting from, and through what? InternetData loo
 = 🛒 WooCommerce fraud signals =
 
 * Hold an order for review when its buyer connects through a VPN, a proxy, Tor or a hosting network, or refuse it at checkout.
+* Skip proxy checks at checkout on carrier networks, where many phones can share an IP address with a proxy. This can include the carrier's home connections too.
 * Catch an order whose billing country isn't the country its buyer connects from.
 * A held order is paid as usual and then waits On hold instead of going to Processing, with a note on the order saying what was found.
 * Geolocation: a store set to Geolocate without a MaxMind license key can add InternetData to the services WooCommerce asks for a visitor's country. It's off until you tick it.

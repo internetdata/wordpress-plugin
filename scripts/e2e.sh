@@ -765,6 +765,15 @@ wp option update internetdata_api_key max-key > /dev/null
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block)}"
 out="$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
 check "a paid key blocks VPNs" "$out" "$MESSAGE"
+settings "{\"signals\":[\"hosting\",\"resproxy\"],\"areas\":$(areas checkout block)}"
+check "checkout checks carrier proxies by default" "$(checkout 85.255.232.1)" "internetdata_blocked"
+check "hosting alone lets a VPN order through" "$(checkout "$VPN")" '"order_id":[0-9]+'
+settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas checkout block),\"checkout_skip_carrier_proxies\":true,\"checkout_billing\":true}"
+check "checkout can skip a carrier proxy" "$(checkout 85.255.232.1)" '"order_id":[0-9]+'
+check "the billing rule still applies" "$(checkout 85.255.232.1 US)" "internetdata_blocked"
+check "checkout still catches other residential proxies" "$(checkout "$RESPROXY")" "internetdata_blocked"
+settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas login block),\"checkout_skip_carrier_proxies\":true}"
+check "the checkout exception leaves sign-in alone" "$(visit 85.255.232.1 http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')" "$MESSAGE"
 settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas login block),\"min_hits\":3}"
 out="$(visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
 check_not "  ... and counts proxy sightings, letting one seen fewer times through" "$out" "$MESSAGE"

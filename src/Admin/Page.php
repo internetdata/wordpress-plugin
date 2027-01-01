@@ -597,6 +597,13 @@ final class Page
         }
         if ($area === 'checkout') {
             printf(
+                '<p><label><input type="checkbox" name="%s[checkout_skip_carrier_proxies]" value="1"%s> %s</label><br><span class="description">%s</span></p>',
+                esc_attr(Settings::OPTION),
+                checked((bool) $settings->get('checkout_skip_carrier_proxies'), true, false),
+                esc_html__('Skip proxy checks on carrier networks', 'internetdata'),
+                esc_html__('Many phones can share one IP address with a proxy. This also skips proxies on home connections the carrier provides.', 'internetdata'),
+            );
+            printf(
                 '<p><label><input type="checkbox" name="%s[checkout_billing]" value="1"%s> %s</label><br><span class="description">%s</span></p>',
                 esc_attr(Settings::OPTION),
                 checked((bool) $settings->get('checkout_billing'), true, false),
